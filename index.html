@@ -1,0 +1,2414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090E19">
+<meta name="description" content="A Journey Worth Celebrating — a graduation gift.">
+<title>A Journey Worth Celebrating</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap">
+<style>
+/* VOICE: tender, formal, elegant — a private gift for one person, never a template.
+   IDEA: a gift opened chapter by chapter — flowers first, then a sealed envelope.
+   PICTURE: a living point cloud (lattice → orbit → astrolabe → road → dust → sunrise → burst), a forest-green envelope, an ASCII mortarboard.
+   COLOUR & TYPE: midnight navy + obsidian, champagne gold only as accent, ivory paper; Cormorant Garamond display, DM Sans text.
+   LAYOUT: one full-screen stage per chapter, asymmetric editorial grid, fixed tools on top, chapter dock below. */
+
+/* ---------- 1. Design tokens ---------- */
+:root{
+  --navy:#090E19;--obsidian:#101522;--gold:#D8BD85;--gold-2:#B99B66;--ivory:#F2EEE5;--gray:#9298A5;--silver:#B8BAC2;
+  --paper-ink:#262934;--gold-ink:#86672F;
+  --serif:"Cormorant Garamond","Cormorant",Garamond,"Hoefler Text","Times New Roman",serif;
+  --sans:"DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --gut:max(5.5vw,20px);--hdr:76px;--dock:104px;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--navy);color:var(--ivory)}
+body{font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none;margin:0}
+p{margin:0}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus{outline:none}
+:focus-visible{outline:1.5px solid var(--gold);outline-offset:4px}
+[tabindex="-1"]:focus-visible{outline:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- 2. Atmosphere (light, glow, grain) ---------- */
+#atmos{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:radial-gradient(140% 90% at 50% 112%,#141B2D 0%,var(--obsidian) 30%,var(--navy) 62%)}
+.glow{position:absolute;left:50%;top:50%;width:96vmax;height:96vmax;margin:-48vmax 0 0 -48vmax;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(216,189,133,.17),rgba(216,189,133,.05) 46%,transparent 72%);
+  transition:transform 2.4s var(--ease),opacity 2.4s var(--ease);will-change:transform}
+.glow.g2{width:64vmax;height:64vmax;margin:-32vmax 0 0 -32vmax;background:radial-gradient(closest-side,rgba(146,152,165,.11),transparent 70%)}
+.beam{position:absolute;top:-24%;height:150%;transform-origin:50% 0;mix-blend-mode:screen;filter:blur(30px);
+  background:linear-gradient(180deg,rgba(242,238,229,.10),rgba(242,238,229,0) 72%);transition:opacity 2.2s var(--ease)}
+.beam.b1{left:60%;width:24vw;transform:rotate(19deg)}
+.beam.b2{left:73%;width:10vw;transform:rotate(25deg)}
+.vignette{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(125% 105% at 50% 46%,transparent 56%,rgba(4,7,13,.78) 100%)}
+.grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.08;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#field{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#flash{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;
+  background:radial-gradient(62vmax 62vmax at 72% 46%,rgba(246,232,200,.46),rgba(216,189,133,.16) 36%,rgba(216,189,133,0) 70%)}
+/* per-chapter light placement — glides with the story */
+[data-ch="0"] .g1{transform:translate3d(16vw,2vh,0) scale(.95)}
+[data-ch="0"][data-pro="b"] .g1{transform:translate3d(0,6vh,0) scale(.9)}
+[data-ch="1"] .g1{transform:translate3d(20vw,-6vh,0) scale(.85)}
+[data-ch="2"] .g1{transform:translate3d(-4vw,0,0) scale(1.1)}
+[data-ch="3"] .g1{transform:translate3d(24vw,-2vh,0) scale(.8)}
+[data-ch="4"] .g1{transform:translate3d(0,22vh,0) scale(1.05)}
+[data-ch="5"] .g1{transform:translate3d(10vw,-8vh,0) scale(.75);opacity:.55}
+[data-ch="6"] .g1{transform:translate3d(0,42vh,0) scale(1.3)}
+[data-ch="7"] .g1{transform:translate3d(0,0,0) scale(1.4)}
+[data-ch="2"] .g2,[data-ch="7"] .g2{transform:translate3d(-24vw,18vh,0)}
+[data-ch="4"] .g2,[data-ch="5"] .g2{transform:translate3d(-30vw,-20vh,0)}
+.beam{opacity:.35}
+[data-ch="0"] .beam{opacity:.6}
+[data-ch="-1"] .beam,[data-ch="1"] .beam,[data-ch="3"] .beam{opacity:1}
+[data-ch="-1"] .b2,[data-ch="1"] .b2,[data-ch="3"] .b2{opacity:.7}
+
+/* ---------- 3. Chrome: header tools + chapter dock ---------- */
+.top{position:fixed;z-index:20;top:0;left:0;right:0;height:calc(var(--hdr) + var(--sat));
+  padding:var(--sat) calc(var(--gut) + var(--sar)) 0 calc(var(--gut) + var(--sal));
+  display:flex;align-items:center;justify-content:space-between;gap:16px;pointer-events:none}
+.top>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:12px;color:var(--gold);font:italic 500 19px/1 var(--serif);transition:opacity .8s var(--ease)}
+.brand span{color:var(--ivory);opacity:.85}
+.brand svg{width:30px;height:30px}
+[data-ch="-1"] .brand,[data-ch="0"] .brand span,[data-ch="1"] .brand span{opacity:0}
+.tools{display:flex;gap:10px}
+.tool{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;min-width:44px;padding:0 16px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(216,189,133,.28);background:rgba(16,21,34,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  color:var(--ivory);font-size:13px;letter-spacing:.04em;transition:border-color .22s,background .22s,color .22s,opacity .25s}
+.tool:hover{border-color:rgba(216,189,133,.7);background:rgba(16,21,34,.85)}
+.tool[aria-pressed="true"]{color:var(--gold);border-color:rgba(216,189,133,.6)}
+.tool[aria-pressed="true"] .ic-off,.tool[aria-pressed="false"] .ic-on{display:none}
+.skip{visibility:hidden;opacity:0;transition:opacity .25s,visibility 0s .25s}
+.skip.on{visibility:visible;opacity:1;transition:opacity .25s}
+
+.dock{position:fixed;z-index:20;left:0;right:0;bottom:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:20px;
+  padding:16px calc(var(--gut) + var(--sar)) calc(18px + var(--sab)) calc(var(--gut) + var(--sal));
+  background:linear-gradient(180deg,rgba(9,14,25,0),rgba(9,14,25,.84) 58%);
+  transition:opacity .9s var(--ease) .5s,transform .9s var(--ease) .5s,visibility 0s .5s}
+body:not(.opened) .dock{opacity:0;transform:translate3d(0,18px,0);visibility:hidden;pointer-events:none;transition:opacity .5s,transform .5s,visibility 0s .5s}
+.nb{display:inline-flex;align-items:center;gap:10px;height:48px;min-width:48px;padding:0 20px;border-radius:999px;cursor:pointer;justify-content:center;
+  border:1px solid rgba(216,189,133,.3);background:rgba(16,21,34,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  color:var(--ivory);font-size:14px;letter-spacing:.04em;transition:border-color .22s,background .22s,color .22s,opacity .3s,transform .2s}
+.nb:hover{border-color:rgba(216,189,133,.75);background:rgba(16,21,34,.9)}
+.nb:active{transform:scale(.97)}
+.nb.primary{color:var(--gold);border-color:rgba(216,189,133,.6)}
+.nb.off{opacity:0;visibility:hidden;pointer-events:none}
+.nb .i{width:17px;height:17px}
+.prog{display:grid;justify-items:center;gap:8px}
+.now{display:flex;align-items:baseline;gap:10px;white-space:nowrap;font:italic 500 18px/1.1 var(--serif);color:var(--ivory)}
+.now .rn{font:500 13px/1 var(--sans);letter-spacing:.14em;color:var(--gold);font-style:normal}
+.bars{display:flex;margin:0;padding:0;list-style:none}
+.bars button{position:relative;width:44px;height:28px;padding:0;border:0;background:none;cursor:pointer}
+.bars button::before,.bars button::after{content:"";position:absolute;left:5px;right:5px;top:50%;height:2px;margin-top:-1px;border-radius:2px}
+.bars button::before{background:rgba(184,186,194,.22);transition:background .3s}
+.bars button:hover::before{background:rgba(216,189,133,.45)}
+.bars button::after{background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform 1s var(--ease),opacity .4s}
+.bars button.done::after{transform:scaleX(1);opacity:.5}
+.bars button[aria-current="step"]::after{transform:scaleX(1);opacity:1;box-shadow:0 0 12px rgba(216,189,133,.65)}
+
+/* ---------- 4. Stage + shared type ---------- */
+#stage{position:fixed;inset:0;z-index:5}
+.chapter{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;display:none;touch-action:pan-y pinch-zoom;
+  scrollbar-width:thin;scrollbar-color:rgba(216,189,133,.3) transparent}
+.chapter.on{display:block}
+/* chapters taller than the screen scroll inside, fading out under the header and above the dock */
+.chapter.scrolly{-webkit-mask-image:linear-gradient(180deg,transparent calc(var(--hdr) + var(--sat) - 30px),#000 calc(var(--hdr) + var(--sat) + 6px),#000 calc(100% - var(--dock) - var(--sab) - 40px),transparent calc(100% - var(--dock) - var(--sab) + 4px));mask-image:linear-gradient(180deg,transparent calc(var(--hdr) + var(--sat) - 30px),#000 calc(var(--hdr) + var(--sat) + 6px),#000 calc(100% - var(--dock) - var(--sab) - 40px),transparent calc(100% - var(--dock) - var(--sab) + 4px))}
+.chapter.scrolly .inner{padding-bottom:calc(var(--dock) + var(--sab) + 48px)}
+.ch-begin.scrolly .inner{padding-bottom:calc(40px + var(--sab))}
+.ch-flowers .inner,.ch-flowers.scrolly .inner{padding-bottom:calc(36px + var(--sab))}
+.ch-flowers.scrolly{-webkit-mask-image:linear-gradient(180deg,transparent calc(var(--hdr) + var(--sat) - 30px),#000 calc(var(--hdr) + var(--sat) + 6px));mask-image:linear-gradient(180deg,transparent calc(var(--hdr) + var(--sat) - 30px),#000 calc(var(--hdr) + var(--sat) + 6px))}
+.chapter::-webkit-scrollbar{width:6px}.chapter::-webkit-scrollbar-thumb{background:rgba(216,189,133,.3);border-radius:6px}
+.inner{position:relative;min-height:100%;max-width:1480px;margin:0 auto;display:grid;align-content:center;
+  padding:calc(var(--hdr) + var(--sat) + 8px) calc(var(--gut) + var(--sar)) calc(var(--dock) + var(--sab) + 8px) calc(var(--gut) + var(--sal))}
+[data-r],.split .c,.frag .node,.frag .stem,.frag .card,.tl-v{opacity:0}
+.no-waapi [data-r],.no-waapi .split .c,.no-waapi .frag .node,.no-waapi .frag .stem,.no-waapi .frag .card,.no-waapi .tl-v{opacity:1}
+
+.eyebrow{display:flex;align-items:center;gap:14px;margin:0 0 clamp(16px,2.6vh,26px);font:500 13px/1.3 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.eyebrow::before{content:"";flex:none;width:40px;height:1px;background:linear-gradient(90deg,var(--gold),rgba(216,189,133,0))}
+.line{display:block;overflow:hidden;padding:.06em .12em .14em;margin:-.06em -.12em -.14em}
+.line>span{display:inline-block}
+em{font-style:italic}
+.h2{margin:0;font:400 clamp(42px,min(5.8vw,10.5vh),92px)/.98 var(--serif);letter-spacing:-.012em;text-wrap:balance}
+.h2 em{color:var(--gold)}
+.body{font:300 clamp(16.5px,1.3vw,19px)/1.72 var(--sans);color:var(--silver)}
+
+/* ---------- 5. Chapter I — The Beginning ---------- */
+.ch-begin .inner{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-content:stretch;column-gap:4vw;
+  padding-bottom:calc(56px + var(--sab))}
+.ch-begin .inner{overflow-x:clip}
+.begin-copy{align-self:end;padding-bottom:2vh}
+.display{margin:0;font:300 clamp(54px,min(8.6vw,14.5vh),140px)/.93 var(--serif);letter-spacing:-.018em;color:var(--ivory)}
+.display em{font-weight:400;color:var(--gold)}
+.sub{margin-top:clamp(18px,3vh,30px);font:300 clamp(18px,1.55vw,22px)/1.5 var(--sans);color:var(--silver);letter-spacing:.01em}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:18px 26px;margin-top:clamp(26px,4.5vh,46px)}
+.btn-gift{position:relative;display:inline-flex;align-items:center;gap:14px;height:60px;padding:0 32px 0 26px;cursor:pointer;overflow:hidden;
+  border:1px solid rgba(216,189,133,.75);border-radius:2px;background:linear-gradient(180deg,rgba(216,189,133,.14),rgba(216,189,133,.03));
+  color:var(--gold);font:500 14px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;
+  box-shadow:0 0 0 0 rgba(216,189,133,.0),0 18px 50px -18px rgba(216,189,133,.45);transition:color .3s,background .3s,box-shadow .3s,transform .2s}
+.btn-gift::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 32%,rgba(242,238,229,.32) 50%,transparent 68%);
+  transform:translateX(-130%);animation:sheen 5s 2.5s ease-in-out infinite}
+.btn-gift:hover{background:var(--gold);color:var(--navy);box-shadow:0 0 0 6px rgba(216,189,133,.12),0 22px 60px -16px rgba(216,189,133,.6)}
+.btn-gift:active{transform:scale(.98)}
+.btn-gift .i{width:20px;height:20px}
+@keyframes sheen{0%,62%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+.hint{font-size:13px;color:var(--gray);letter-spacing:.02em}
+.env{--ew:clamp(260px,min(33vw,50vh),480px);position:relative;align-self:center;justify-self:center;display:block;width:var(--ew);margin:max(7vh,calc(var(--ew) * .42)) 0 3vh;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;transform:rotate(-3deg);-webkit-tap-highlight-color:transparent}
+.env::before{content:"";position:absolute;left:-22%;right:-22%;top:-30%;height:150%;border-radius:50%;background:radial-gradient(closest-side,rgba(216,189,133,.2),rgba(216,189,133,0));pointer-events:none}
+.env-lift{position:relative;display:block;transition:transform .55s var(--ease)}
+.env-lift::after{content:"";position:absolute;left:4%;right:4%;top:88%;height:22%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.7),rgba(0,0,0,0));transition:transform .55s var(--ease),opacity .55s;pointer-events:none;z-index:-1}
+.env:hover .env-lift,.env:focus-visible .env-lift{transform:translate3d(0,-10px,0) rotate(1.5deg)}
+.env:hover .env-lift::after,.env:focus-visible .env-lift::after{transform:translate3d(0,14px,0) scale(1.06);opacity:.75}
+.env:focus-visible{outline:none}
+.env:focus-visible .env-body{outline:1.5px solid var(--gold);outline-offset:10px;border-radius:8px}
+.env-float{position:relative;display:block;animation:envfloat 7s ease-in-out infinite;will-change:transform}
+@keyframes envfloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-7px,0)}}
+.env-body{position:relative;display:block;aspect-ratio:400/270;perspective:1300px}
+.env-back,.env-pocket,.env-ribbon{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.env-back{z-index:1}
+.env-pocket{z-index:3}
+.env-ribbon{z-index:5;pointer-events:none}
+.rb-tassel{transform-box:view-box;transform-origin:206px 168px;transition:transform .7s cubic-bezier(.34,1.56,.64,1)}
+.env:hover .rb-tassel{transform:rotate(-7deg)}
+.env-card{position:absolute;left:12%;right:12%;top:4%;height:92%;z-index:2;display:block;filter:drop-shadow(0 3px 8px rgba(40,28,10,.35))}
+.ec-paper{position:absolute;inset:0;display:grid;align-content:start;justify-items:center;padding:13% 9% 0;container-type:inline-size;color:#1E212B;text-align:center;
+  clip-path:polygon(0.0% 1.34%,2.6% 2.43%,5.0% 1.47%,7.7% 0.72%,10.2% 1.75%,13.3% 0.52%,15.4% 0.51%,18.5% 1.89%,20.1% 2.56%,23.5% 1.80%,26.2% 0.66%,27.8% 1.52%,29.5% 0.74%,31.5% 0.37%,34.0% 1.31%,37.1% 1.49%,39.8% 1.45%,42.6% 1.35%,44.7% 2.59%,48.1% 2.23%,51.0% 1.03%,53.0% 0.96%,54.7% 2.06%,57.1% 2.25%,59.4% 2.50%,62.5% 0.30%,64.5% 2.39%,66.9% 2.55%,69.2% 0.47%,72.0% 2.09%,74.0% 0.50%,76.2% 2.52%,79.2% 0.57%,81.3% 0.53%,83.0% 2.13%,84.9% 1.59%,87.3% 0.74%,90.2% 0.60%,93.0% 0.57%,95.3% 0.79%,97.4% 2.53%,100% 1.4%,100% 100%,0 100%);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .35 0 0 0 0 .22 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),linear-gradient(180deg,#F8F1DE,#EFE5CC)}
+.ec-t{display:block;font:italic 500 max(20px,12cqw)/1 var(--serif);color:#1C1F28}
+.ec-rule{display:block;width:16cqw;height:1px;margin:4cqw auto;background:var(--gold-2)}
+.ec-s{display:block;font:italic 400 max(12px,5.6cqw)/1.3 var(--serif);color:#5E5647}
+.h-open,.lb-open,.ic-next{display:none}
+.ch-begin.is-open .h-closed,.ch-begin.is-open .lb-closed,.ch-begin.is-open .ic-gift{display:none}
+.ch-begin.is-open .h-open,.ch-begin.is-open .lb-open{display:inline}
+.ch-begin.is-open .ic-next{display:block}
+.env-flap{position:absolute;left:0;top:0;display:block;width:100%;height:62.22%;z-index:4;transform-origin:50% 0;transform-style:preserve-3d}
+.flap-o,.flap-i{position:absolute;inset:0;width:100%;height:100%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.flap-i{transform:rotateX(180deg)}
+.env-hint{display:block;margin-top:13%;text-align:center;font:italic 400 18px/1.3 var(--serif);color:var(--silver);transform:rotate(3deg)}
+.h-tap{display:none}
+@media (hover:none){.h-click{display:none}.h-tap{display:inline}}
+.rb-bow,.rb-band{transform-box:fill-box;transform-origin:50% 50%}
+
+/* ---------- 6. Chapter II — A Special Moment ---------- */
+.ch-name .inner{grid-template-columns:repeat(12,minmax(0,1fr));align-content:center}
+.ch-name .eyebrow{grid-column:1/-1}
+.name{grid-column:1/-1;margin:0;font-family:var(--serif);line-height:.9;perspective:1000px}
+.n1{display:block;font-style:italic;font-weight:400;font-size:clamp(76px,min(15vw,27vh),236px);letter-spacing:-.025em;color:var(--ivory)}
+.n2{display:block;margin-top:.06em;padding-left:clamp(0px,13vw,230px);font-weight:500;font-size:clamp(38px,min(6.4vw,11.5vh),106px);letter-spacing:0;color:var(--gold)}
+.split .w{display:inline-block;white-space:nowrap}
+.split .c{display:inline-block;transform-origin:50% 85%;backface-visibility:hidden}
+.name-msg{grid-column:7/-1;display:flex;gap:24px;margin-top:clamp(22px,4.5vh,48px)}
+.name-msg .vr{flex:none;width:1px;background:linear-gradient(180deg,var(--gold),rgba(216,189,133,0));transform-origin:top}
+.name-msg p{font:300 clamp(17px,1.4vw,20px)/1.72 var(--sans);color:var(--silver);max-width:32em}
+
+/* ---------- 7. Chapter III — The Achievement ---------- */
+.ch-ach .inner{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);column-gap:clamp(24px,5vw,80px);align-items:center}
+.inst{margin:0;font:400 clamp(38px,min(4.7vw,8.6vh),76px)/1.02 var(--serif);letter-spacing:-.01em;text-wrap:balance}
+.degree{position:relative;display:inline-block;margin-top:clamp(8px,1.6vh,18px);font:italic 500 clamp(62px,min(9.4vw,16vh),156px)/1 var(--serif);letter-spacing:-.01em}
+.degree span{display:block;padding:0 .2em .1em 0}
+.deg-o{color:transparent;-webkit-text-stroke:1px rgba(216,189,133,.7);transform:translate(.045em,.04em)}
+.deg-f{position:absolute;left:0;top:0;color:var(--gold);
+  background:linear-gradient(100deg,#B99B66 0%,#F3E1B6 42%,#D8BD85 58%,#A88A55 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ach-text{display:grid;gap:14px;max-width:34em;margin-top:clamp(16px,3vh,34px)}
+.ach-text .it{font:italic 400 clamp(21px,1.75vw,27px)/1.4 var(--serif);color:var(--ivory)}
+.ascii-wrap{position:relative;justify-self:center;display:grid;place-items:center;width:100%;max-width:540px;aspect-ratio:1;margin:0}
+.ascii-wrap::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.65;
+  background:linear-gradient(var(--gold),var(--gold)) 0 0/26px 1px no-repeat,linear-gradient(var(--gold),var(--gold)) 0 0/1px 26px no-repeat,
+  linear-gradient(var(--gold),var(--gold)) 100% 0/26px 1px no-repeat,linear-gradient(var(--gold),var(--gold)) 100% 0/1px 26px no-repeat,
+  linear-gradient(var(--gold),var(--gold)) 0 100%/26px 1px no-repeat,linear-gradient(var(--gold),var(--gold)) 0 100%/1px 26px no-repeat,
+  linear-gradient(var(--gold),var(--gold)) 100% 100%/26px 1px no-repeat,linear-gradient(var(--gold),var(--gold)) 100% 100%/1px 26px no-repeat}
+#ascii{margin:0;font:12px/1 var(--mono);white-space:pre;user-select:none;-webkit-user-select:none;
+  background:linear-gradient(180deg,#F6EEDC 8%,#D8BD85 52%,#9E7F4D 96%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+}
+.ascii-wrap figcaption{position:absolute;left:0;right:0;bottom:14px;text-align:center;font:italic 400 15px/1.3 var(--serif);color:var(--gray)}
+
+/* ---------- 8. Chapter IV — A Journey to Remember ---------- */
+.ch-journey .inner{align-content:center;row-gap:clamp(18px,4vh,46px)}
+.tl{--band:140px;position:relative;padding-top:var(--band)}
+.tl-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:0;list-style:none}
+.tl-svg{position:absolute;left:0;top:0;width:100%;height:var(--band);overflow:visible}
+.tl-svg path{fill:none}
+.tl-base{stroke:rgba(184,186,194,.2);stroke-width:1;stroke-dasharray:2 7}
+.tl-draw{stroke:url(#tlg);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:1 2;stroke-dashoffset:1.01;filter:drop-shadow(0 0 5px rgba(216,189,133,.6))}
+.tl-v{display:none}
+.frag{position:relative;padding:0 clamp(6px,1vw,14px)}
+.node{position:absolute;left:50%;top:calc(var(--y) * 1px - var(--band));width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;
+  border:1px solid var(--gold);background:var(--navy);box-shadow:0 0 0 5px rgba(216,189,133,.07)}
+.node::after{content:"";position:absolute;inset:3.5px;border-radius:50%;background:var(--gold);box-shadow:0 0 16px 3px rgba(216,189,133,.7)}
+.stem{position:absolute;left:50%;width:1px;top:calc(var(--y) * 1px - var(--band) + 10px);height:calc(var(--band) - var(--y) * 1px + 4px);
+  background:linear-gradient(180deg,rgba(216,189,133,.8),rgba(216,189,133,.15));transform-origin:top}
+.card{margin-top:14px;padding:18px 18px 20px;border:1px solid rgba(216,189,133,.18);border-radius:2px;
+  background:linear-gradient(160deg,rgba(242,238,229,.07),rgba(242,238,229,.015));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.card .k{display:flex;align-items:center;gap:10px;margin-bottom:10px;font:italic 500 20px/1.15 var(--serif);color:var(--gold)}
+.card .k .i{width:22px;height:22px;stroke-width:1.2}
+.card .t{font:300 16px/1.6 var(--sans);color:var(--ivory)}
+
+/* ---------- 9. Chapter V — A Personal Letter ---------- */
+.ch-letter .inner{grid-template-columns:minmax(0,.78fr) minmax(0,1.6fr);column-gap:clamp(28px,5vw,92px);align-items:start;align-content:start}
+.l-side{position:sticky;top:calc(var(--hdr) + var(--sat) + 8px);padding-top:clamp(8px,8vh,96px)}
+.l-side .h2{font-size:clamp(40px,min(4.7vw,9.5vh),76px)}
+.l-note{margin-top:22px;font:italic 400 19px/1.45 var(--serif);color:var(--gray);max-width:16em}
+.paper{position:relative;max-width:720px;margin:0 0 28px;padding:clamp(44px,5.6vw,80px) clamp(26px,5.6vw,84px) clamp(44px,5vw,72px);border-radius:3px;transform-origin:50% 0;
+  color:var(--paper-ink);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .35 0 0 0 0 .22 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 60% at 20% 0%,#FBF8F1 0%,rgba(251,248,241,0) 60%),linear-gradient(172deg,#F5F1E8,#EDE6D8);
+  box-shadow:0 60px 120px -30px rgba(0,0,0,.75),0 20px 40px -20px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.6)}
+.paper::before,.paper::after{content:"";position:absolute;pointer-events:none}
+.paper::before{inset:14px;border:1px solid rgba(185,155,102,.6)}
+.paper::after{inset:19px;border:1px solid rgba(185,155,102,.25)}
+.paper-mark{display:flex;justify-content:center;margin:-8px 0 26px;color:var(--gold-2)}
+.paper-mark svg{width:40px;height:40px}
+.paper p{margin:0 0 1.05em;font:500 clamp(19px,1.42vw,21px)/1.7 var(--serif)}
+.paper .salute{margin-bottom:1em;font:italic 500 clamp(27px,2.2vw,33px)/1.2 var(--serif);color:#1C1F28}
+.paper .closing{margin:1.9em 0 .3em;font-style:italic}
+.paper .sign{margin:0;font:italic 500 clamp(30px,2.8vw,40px)/1.15 var(--serif);color:var(--gold-ink)}
+.flourish{display:block;width:200px;height:26px;margin-top:6px;overflow:visible}
+.flourish path{fill:none;stroke:var(--gold-2);stroke-width:1.3;stroke-linecap:round;stroke-dasharray:1 2;stroke-dashoffset:1.01}
+
+/* ---------- 10. Chapter VI — One Last Thing ---------- */
+.ch-best .inner{grid-template-columns:repeat(12,minmax(0,1fr));align-content:center;overflow:hidden}
+.ch-best .eyebrow{grid-column:1/-1}
+.best-h{grid-column:1/span 10;margin:0;font:400 clamp(50px,min(7.6vw,13.5vh),128px)/.95 var(--serif);letter-spacing:-.015em}
+.best-h em{color:var(--gold)}
+.best-lines{grid-column:5/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,52px);margin-top:clamp(28px,6vh,64px)}
+.best-lines p{padding-top:18px;border-top:1px solid rgba(216,189,133,.4);font:italic 400 clamp(20px,1.6vw,24px)/1.5 var(--serif);color:var(--ivory)}
+.sun{position:absolute;left:50%;bottom:-46vmin;z-index:-1;width:130vmin;height:90vmin;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(246,226,186,.34),rgba(216,189,133,.12) 55%,rgba(216,189,133,0));filter:blur(6px);transform:translate3d(-50%,0,0)}
+
+/* ---------- 11. Chapter VII — The Closing ---------- */
+.ch-close .inner{justify-items:center;text-align:center;align-content:center;overflow:hidden}
+.ch-close .eyebrow{justify-content:center}
+.ch-close .eyebrow::after{content:"";flex:none;width:40px;height:1px;background:linear-gradient(270deg,var(--gold),rgba(216,189,133,0))}
+.congrats{margin:0;font-family:var(--serif);line-height:.95}
+.c1{display:block;white-space:nowrap;font-weight:500;letter-spacing:.06em;color:var(--ivory);font-size:min(112px,13vh,calc((100vw - 2 * var(--gut)) / 11.6))}
+.c2{display:block;white-space:nowrap;margin-top:.02em;font-style:italic;font-weight:400;letter-spacing:.02em;color:var(--gold);
+  font-size:min(236px,27vh,calc((100vw - 2 * var(--gut)) / 4.1));text-shadow:0 0 60px rgba(216,189,133,.35)}
+.made{display:flex;align-items:center;gap:16px;margin-top:clamp(18px,3.5vh,36px);font:italic 400 clamp(19px,1.5vw,23px)/1.3 var(--serif);color:var(--silver)}
+.made::before,.made::after{content:"";width:48px;height:1px;background:rgba(216,189,133,.5)}
+.end-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:clamp(20px,4vh,40px)}
+.burst{position:absolute;left:50%;top:44%;z-index:-1;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(closest-side,rgba(246,230,196,.42),rgba(216,189,133,.15) 26%,rgba(216,189,133,.04) 52%,rgba(216,189,133,0) 72%)}
+
+/* ---------- 11b. Prologue — Choose your flowers / bouquet ---------- */
+[hidden]{display:none!important}
+.ch-flowers .inner{align-content:center}
+.pro-a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);grid-template-areas:"copy grid" "bar grid";column-gap:clamp(28px,4.5vw,80px);align-items:center}
+.pro-copy{grid-area:copy;align-self:end}
+.pro-h{margin:0;font:400 clamp(46px,min(5vw,10vh),84px)/.96 var(--serif);letter-spacing:-.015em}
+.pro-h em{color:var(--gold)}
+.pro-sub{margin-top:clamp(14px,2.4vh,24px);font:300 clamp(16.5px,1.3vw,19px)/1.65 var(--sans);color:var(--silver);max-width:24em}
+.pro-bar{grid-area:bar;align-self:start;display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:clamp(20px,3.5vh,36px)}
+.count{font:500 13px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--gray);white-space:nowrap}
+.count b{font:italic 500 26px/1 var(--serif);letter-spacing:0;color:var(--gold);margin-right:2px}
+.fl-note{flex-basis:100%;min-height:1.4em;font:italic 400 17px/1.4 var(--serif);color:var(--silver)}
+.btn-gift:disabled{opacity:.4;cursor:not-allowed;background:transparent;color:var(--gold);box-shadow:none}
+.btn-gift:disabled::before{animation:none}
+.flora-grid{grid-area:grid;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.6vh,22px) clamp(6px,1.2vw,18px);margin:0;padding:0;list-style:none}
+.fl{position:relative;display:grid;justify-items:center;gap:6px;width:100%;padding:8px 4px 12px;border:0;border-radius:18px;background:none;color:var(--ivory);cursor:pointer;transition:opacity .35s var(--ease),background .3s}
+.fl-stage{position:relative;display:block;width:min(100%,clamp(96px,min(12vw,19vh),168px));aspect-ratio:1}
+.fl-stage::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(closest-side,rgba(216,189,133,.24),rgba(216,189,133,0));opacity:0;transition:opacity .45s var(--ease)}
+.fl-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
+.fl-ring circle{fill:none;stroke:var(--gold);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .7s var(--ease)}
+.fl .flower{position:absolute;inset:11%;width:78%;height:78%;overflow:visible;filter:drop-shadow(0 12px 16px rgba(0,0,0,.5));transition:transform .5s var(--ease)}
+.fl-badge{position:absolute;top:5%;right:5%;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--gold);color:var(--navy);
+  box-shadow:0 4px 12px rgba(0,0,0,.4);transform:scale(0);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.fl-badge svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fl-name{font:italic 500 clamp(17px,1.35vw,20px)/1.1 var(--serif);color:var(--ivory);transition:color .3s}
+.fl-mean{font:400 13px/1.2 var(--sans);color:var(--gray);letter-spacing:.02em}
+.fl[aria-pressed="true"] .fl-ring circle{stroke-dashoffset:0}
+.fl[aria-pressed="true"] .fl-stage::before{opacity:1}
+.fl[aria-pressed="true"] .fl-badge{transform:scale(1)}
+.fl[aria-pressed="true"] .flower{transform:scale(1.07) rotate(-4deg)}
+.fl[aria-pressed="true"] .fl-name{color:var(--gold)}
+.fl.dim{opacity:.3}
+.fl[aria-disabled="true"]{cursor:not-allowed}
+@media (hover:hover){.fl:not(.dim):hover .flower{transform:scale(1.05) rotate(3deg)}.fl[aria-pressed="true"]:hover .flower{transform:scale(1.08) rotate(-2deg)}}
+.fl:focus-visible{outline-offset:0}
+
+.pro-b{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr) minmax(0,.8fr);grid-template-areas:"copy bq tag" "act bq tag";column-gap:clamp(20px,3vw,56px);align-items:center}
+.bq-copy{grid-area:copy;align-self:end}
+.bq-title{margin:0;font:400 clamp(44px,min(5.2vw,10vh),86px)/.98 var(--serif);letter-spacing:-.012em}
+.bq-title em{color:var(--gold)}
+.caret{display:inline-block;width:2px;height:.78em;margin-left:6px;vertical-align:-.04em;background:var(--gold);animation:blink 1.05s steps(2,start) infinite}
+@keyframes blink{to{visibility:hidden}}
+.bq-sub{margin-top:16px;font:300 clamp(16.5px,1.3vw,19px)/1.6 var(--sans);color:var(--silver)}
+.bq-actions{grid-area:act;align-self:start;display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(20px,4vh,40px)}
+.bq{grid-area:bq;position:relative;justify-self:center;margin:0;width:min(100%,560px,calc((100vh - var(--hdr) - 70px) * .92));aspect-ratio:600/650}
+.bq::before{content:"";position:absolute;left:8%;right:8%;top:6%;bottom:18%;border-radius:50%;background:radial-gradient(closest-side,rgba(216,189,133,.2),rgba(216,189,133,0));pointer-events:none}
+.bq svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bq .stem,.bq .fstem{stroke-dasharray:1 2}
+.bq .sway{transform-box:fill-box;transform-origin:50% 100%;animation:bqsway 7s ease-in-out infinite alternate}
+@keyframes bqsway{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+.bq .bloom{transform-box:fill-box;transform-origin:50% 50%}
+.bq .lf{transform-box:fill-box;transform-origin:0% 50%}
+.bq .bloom use{filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.tag{grid-area:tag;position:relative;justify-self:start;width:min(100%,300px);margin-top:40px;padding:40px 26px 26px;border-radius:6px;color:var(--paper-ink);transform:rotate(-3deg);
+  background:radial-gradient(120% 60% at 20% 0%,#FBF8F1 0%,rgba(251,248,241,0) 60%),linear-gradient(172deg,#F5F1E8,#EDE6D8);
+  box-shadow:0 40px 80px -24px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.6)}
+.tag::before{content:"";position:absolute;top:14px;left:50%;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--navy);box-shadow:inset 0 0 0 1.5px rgba(185,155,102,.85)}
+.tag::after{content:"";position:absolute;bottom:calc(100% - 20px);left:50%;width:1px;height:64px;background:linear-gradient(180deg,rgba(216,189,133,0),var(--gold))}
+.tag-for{text-align:center;font:italic 500 30px/1.1 var(--serif);color:#1C1F28}
+.tag-k{margin:10px 0 16px;padding-bottom:14px;border-bottom:1px solid rgba(185,155,102,.45);text-align:center;font:500 13px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink)}
+.tag-list{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.tag-list li{display:grid;grid-template-columns:12px auto minmax(0,1fr);align-items:baseline;gap:10px;font:500 18px/1.25 var(--serif)}
+.tag-list i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.tag-list span{font-style:italic;color:#6E6555;text-align:right}
+@media (max-width:820px){
+  .pro-a{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "grid" "bar";row-gap:14px}
+  .pro-sub{max-width:none}
+  .flora-grid{margin-top:6px}
+  .pro-bar{margin-top:4px}
+  .fl-stage{width:min(100%,clamp(70px,20vw,150px))}
+  .pro-b{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "bq" "tag" "act";row-gap:18px;justify-items:center;text-align:center}
+  .bq-copy{align-self:auto}
+  .bq{width:min(100%,400px,calc((100vh - var(--hdr) - 220px) * .92))}
+  .tag{justify-self:center;margin-top:30px}
+  .bq-actions{justify-content:center;margin-top:6px}
+}
+@media (max-width:520px){
+  .fl-mean{display:none}
+  .fl{padding:4px 0 8px;gap:4px}
+  .fl-name{font-size:15px}
+  .fl-badge{width:22px;height:22px}
+  .pro-bar .btn-gift{order:3}
+  .fl-note{order:4;min-height:0}
+  .pro-bar{gap:12px 18px}
+  .flora-grid{row-gap:4px}
+  .ch-flowers .eyebrow{margin-bottom:12px}
+  .pro-sub{margin-top:10px}
+  .bq-actions .btn-gift{width:100%;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){.bq .sway,.caret{animation:none!important}}
+
+/* ---------- 11c. Congratulations card ---------- */
+body.compact .dock{display:none!important}
+.ch-card .inner{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-areas:"bq card" "act card";column-gap:clamp(24px,4vw,72px);align-items:center;align-content:center;overflow:hidden}
+/* no dock in the card-only flow: less room reserved at the bottom, and only the top edge fades when a page scrolls */
+body.compact .ch-card .inner,body.compact .chapter.scrolly .inner{padding-bottom:calc(32px + var(--sab))}
+body.compact .chapter.scrolly{-webkit-mask-image:linear-gradient(180deg,transparent calc(var(--hdr) + var(--sat) - 30px),#000 calc(var(--hdr) + var(--sat) + 6px));mask-image:linear-gradient(180deg,transparent calc(var(--hdr) + var(--sat) - 30px),#000 calc(var(--hdr) + var(--sat) + 6px))}
+body .ch-begin.scrolly,body.compact .ch-begin.scrolly{-webkit-mask-image:none;mask-image:none}
+.bq.cd-bq{grid-area:bq;justify-self:center;align-self:end;width:min(100%,440px,calc((100vh - var(--hdr) - 150px) * .85))}
+.cd-bq[hidden]{display:none}
+.gcard{grid-area:card;position:relative;justify-self:start;align-self:center;width:100%;max-width:680px;margin:0;text-align:center;color:var(--paper-ink);border-radius:4px;transform-origin:50% 0;
+  padding:clamp(26px,min(3.4vw,4.6vh),50px) clamp(24px,3.6vw,54px) clamp(24px,min(3vw,4.2vh),40px);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .35 0 0 0 0 .22 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 60% at 20% 0%,#FBF8F1 0%,rgba(251,248,241,0) 60%),linear-gradient(172deg,#F5F1E8,#ECE4D4);
+  box-shadow:0 60px 120px -30px rgba(0,0,0,.75),0 20px 40px -20px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.6)}
+.gcard::before,.gcard::after{content:"";position:absolute;pointer-events:none}
+.gcard::before{inset:12px;border:1px solid rgba(185,155,102,.65)}
+.gcard::after{inset:17px;border:1px solid rgba(185,155,102,.25)}
+.gcard .eyebrow{justify-content:center;margin-bottom:clamp(6px,1.4vh,14px);color:var(--gold-ink)}
+.gc-title{margin:0;font-family:var(--serif);line-height:1}
+.gc-1{display:block;max-width:20em;margin:0 auto;font:italic 400 clamp(22px,min(2.2vw,3.9vh),34px)/1.2 var(--serif);color:#2A2D38;text-wrap:balance}
+.gc-2{display:block;margin-top:.06em;font:italic 500 clamp(40px,min(4.8vw,7.6vh),80px)/1 var(--serif);color:var(--gold-ink)}
+.gc-name{margin-top:clamp(10px,2vh,18px);font:500 clamp(18px,1.5vw,22px)/1.35 var(--serif);color:#1E212B}
+.gc-inst{margin-top:4px;font:500 13px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#6E6555;text-wrap:balance}
+.gc-div{display:flex;align-items:center;justify-content:center;gap:12px;margin:clamp(8px,1.8vh,18px) auto;color:var(--gold-2)}
+.gc-div::before,.gc-div::after{content:"";width:56px;height:1px;background:rgba(185,155,102,.6)}
+.gc-div .gc-cap{flex:none;width:22px;height:22px}
+.gc-msg{max-width:34em;margin:0 auto clamp(5px,1vh,10px);font:400 clamp(16px,min(1.25vw,2.35vh),19px)/1.5 var(--serif);color:#33363F;text-wrap:pretty}
+.gc-msg b{font-weight:600;color:#1E212B}
+.gc-nw{white-space:nowrap}
+.gc-quote span{display:block;text-wrap:balance}
+.gc-quote{max-width:24em;margin:clamp(10px,1.8vh,18px) auto clamp(6px,1.2vh,12px);font:italic 500 clamp(19px,min(1.6vw,3vh),25px)/1.3 var(--serif);color:var(--gold-ink);text-wrap:balance}
+.gc-quote::before,.gc-quote::after{content:"";display:block;width:36px;height:1px;margin:0 auto;background:rgba(185,155,102,.55)}
+.gc-quote::before{margin-bottom:clamp(6px,1.1vh,10px)}.gc-quote::after{margin-top:clamp(6px,1.1vh,10px)}
+.gc-from{margin-top:clamp(8px,1.6vh,16px);font:italic 400 clamp(16px,min(1.25vw,2.4vh),18px)/1.3 var(--serif);color:#5E5647}
+.gc-sign{margin-top:2px;font:italic 500 clamp(24px,min(2.2vw,4.2vh),32px)/1.15 var(--serif);color:var(--gold-ink)}
+.cd-actions{grid-area:act;justify-self:center;align-self:start;display:flex;gap:12px;margin-top:clamp(10px,2.4vh,22px)}
+.ch-card .burst{top:50%}
+@media (max-width:820px){
+  .ch-card .inner{grid-template-columns:minmax(0,1fr);grid-template-areas:"bq" "card" "act";row-gap:8px;justify-items:center}
+  .bq.cd-bq{justify-self:center;align-self:auto;width:min(78%,300px)}
+  .gcard{justify-self:center;align-self:auto}
+  .cd-actions{justify-self:center}
+}
+
+/* ---------- Animated Botanical Ornament (eyebrows, card separator) ---------- */
+.eyebrow.has-bo{gap:12px}
+.eyebrow.has-bo::before,.eyebrow.has-bo::after{display:none}
+.bo{flex:none;display:block;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;
+  --bo-st:#C9AE78;--bo-lf:#B5B387;--bo-lff:rgba(150,172,132,.34);--bo-lv:rgba(222,208,164,.62);
+  --bo-pt:#E2CB98;--bo-ptf:rgba(244,236,220,.5);--bo-p0:#C9A15A;--bo-p1:#E9D5A8;--bo-p2:#F5ECDA;--bo-pc:rgba(216,189,133,.6);--bo-ct:#D9B66E;--bo-cd:#A0814A;--bo-gl:#EBD3A0}
+.bo.mirror{transform:scaleX(-1)}
+.bo-h{width:96px;height:auto;aspect-ratio:132/42}
+.bo-m{display:none;width:auto;height:30px;aspect-ratio:54/42}
+.bo-e{width:auto;height:24px;aspect-ratio:150/40}
+.bo-v{width:auto;height:132px;aspect-ratio:40/132}
+.bo .bo-st,.bo .bo-br,.bo .bo-rt{stroke-dasharray:1 2;stroke:var(--bo-st)}
+.bo-st{stroke-width:1.35}.bo-t1{stroke-width:1.75}.bo-t2{stroke-width:2.2}
+.bo-br{stroke-width:1.05}
+.bo-rt{stroke-width:.7;stroke-opacity:.75}
+.bo-lb{fill:var(--bo-lff);stroke:var(--bo-lf);stroke-width:.78}
+.bo-lv{stroke:var(--bo-lv);stroke-width:.42}
+.bo-pb,.bo-bb{stroke:var(--bo-pt);stroke-width:.62}
+.bo-pc{stroke:var(--bo-pc);stroke-width:.4}
+.bo-bs{fill:var(--bo-lff);stroke:var(--bo-lf);stroke-width:.6}
+.bo-sm{stroke:var(--bo-pt);stroke-width:.42}
+.bo-cc,.bo-dt{fill:var(--bo-ct)}.bo-dt{fill-opacity:.7}
+.bo-cd{fill:var(--bo-cd)}
+.bo-sp,.bo-sw,.bo-fh{animation:bo-sway 6s ease-in-out infinite}
+.bo-gl{animation:bo-glow 5.6s ease-in-out infinite}
+@keyframes bo-sway{0%,100%{transform:rotate(0deg)}27%{transform:rotate(var(--a1,1deg))}58%{transform:rotate(var(--a2,-.5deg))}81%{transform:rotate(var(--a3,.6deg))}}
+@keyframes bo-glow{0%,100%{opacity:.55}50%{opacity:1}}
+/* on the ivory card: the same plant, drawn in darker ink */
+.gcard .bo{--bo-st:#A2834B;--bo-lf:#8A8858;--bo-lff:rgba(140,158,118,.3);--bo-lv:rgba(122,112,70,.5);
+  --bo-pt:#A8874E;--bo-ptf:rgba(240,226,194,.85);--bo-p0:#C59B52;--bo-p1:#EEDDB6;--bo-p2:#FBF4E4;--bo-pc:rgba(168,135,78,.55);--bo-ct:#B48D47;--bo-cd:#7E6332;--bo-gl:#E2C38A}
+.gc-div.has-bo{gap:6px}
+.gc-div.has-bo::before,.gc-div.has-bo::after{display:none}
+@media (max-width:520px){
+  .eyebrow .bo-h{display:none}
+  .eyebrow .bo-m{display:block;margin:-5px 0}   /* overhangs the label line instead of making it taller */
+  .eyebrow.has-bo{gap:8px}
+  .gc-div .bo-e{height:21px}
+}
+@media (prefers-reduced-motion:reduce){.bo *{animation:none!important}}
+
+/* ---------- 12. Loader ---------- */
+#loader{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:var(--navy)}
+.ld{display:grid;justify-items:center;gap:18px;color:var(--gold)}
+.ld svg{width:64px;height:64px;overflow:visible}
+.ld .draw{stroke-dasharray:76;stroke-dashoffset:76;animation:ld 1.6s var(--ease) infinite alternate}
+@keyframes ld{to{stroke-dashoffset:0}}
+.ld p{font:italic 400 19px/1 var(--serif);color:var(--silver)}
+
+/* ---------- 13. Responsive compositions ---------- */
+@media (max-width:1100px){
+  .name-msg{grid-column:5/-1}
+  .best-lines{grid-column:3/-1}
+}
+@media (max-width:820px){
+  :root{--hdr:68px;--dock:100px}
+  .ch-begin .inner{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:center;row-gap:clamp(18px,4vh,40px)}
+  .begin-copy{align-self:start;padding-bottom:0}
+  .env{order:-1;--ew:clamp(220px,min(70vw,28vh),330px);margin:max(8vh,calc(var(--ew) * .42 - 4px)) 0 5vh}
+  .env-hint{font-size:16px;margin-top:15%}
+  #flash{background:radial-gradient(70vmax 70vmax at 50% 30%,rgba(246,232,200,.46),rgba(216,189,133,.16) 36%,rgba(216,189,133,0) 70%)}
+  .n2{padding-left:0}
+  .name-msg{grid-column:1/-1}
+  .ch-ach .inner{grid-template-columns:minmax(0,1fr);row-gap:8px}
+  .ascii-wrap{order:-1;max-width:420px;aspect-ratio:1.45;margin-bottom:10px}
+  .ascii-wrap figcaption{display:none}
+  .tl{padding:0 0 0 36px}
+  .tl-list{grid-template-columns:minmax(0,1fr);row-gap:16px}
+  .tl-svg,.stem{display:none}
+  .tl-v{display:block;position:absolute;left:12px;top:6px;bottom:6px;width:1px;transform-origin:top;background:linear-gradient(180deg,var(--gold),rgba(216,189,133,.12))}
+  .frag{padding:0}
+  .node{left:-24px;top:26px}
+  .card{margin-top:0}
+  .ch-letter .inner{grid-template-columns:minmax(0,1fr)}
+  .l-side{position:static;padding-top:8px;margin-bottom:22px}
+  .l-note{display:none}
+  .best-h,.best-lines{grid-column:1/-1}
+  .best-lines{grid-template-columns:minmax(0,1fr)}
+  .dock{grid-template-columns:auto minmax(0,1fr) auto;gap:10px}
+  .dock .nb span{display:none}
+  .dock .nb{padding:0;width:48px}
+}
+@media (max-width:520px){
+  .brand span,.tool span{display:none}
+  .tool{padding:0;width:44px}
+  .bars button{width:30px}
+  .bars button::before,.bars button::after{left:4px;right:4px}
+  .now{font-size:16px}
+  .btn-gift{width:100%;justify-content:center}
+  .env{--ew:clamp(170px,min(60vw,26vh),260px);margin:calc(var(--ew) * .42 - 4px) 0 0}
+  .ch-begin .inner{row-gap:clamp(12px,3vh,32px)}
+  .display{font-size:clamp(38px,11.6vw,54px)}
+  .env-hint{font-size:15px;margin-top:11%;white-space:nowrap}
+  .eyebrow{letter-spacing:.13em}
+  .cta{gap:12px}
+  .ascii-wrap{aspect-ratio:1.6}
+  .degree{font-size:clamp(52px,15vw,72px)}
+  .n1{font-size:clamp(76px,25vw,110px)}
+  .n2{font-size:clamp(36px,10.6vw,48px)}
+  .made{font-size:18px;white-space:nowrap;gap:10px}
+  .made::before,.made::after{width:18px}
+  .card{padding:16px}
+  .paper::before{inset:9px}.paper::after{inset:13px}
+}
+@media (max-width:520px) and (max-height:719px){
+  .ch-begin .hint{display:none}
+  .ch-begin .cta{margin-top:clamp(18px,3.4vh,30px)}
+}
+@media (max-width:400px){
+  .eyebrow{letter-spacing:.08em}
+}
+@media (max-height:560px) and (min-width:821px){
+  :root{--hdr:62px;--dock:92px}
+}
+@media (prefers-reduced-motion:reduce){
+  .env-float,.btn-gift::before,.ld .draw{animation:none!important}
+  .ld .draw{stroke-dashoffset:0}
+  .glow{transition-duration:.01s}
+}
+</style>
+</head>
+<body data-ch="-1">
+<noscript><p style="position:fixed;inset:auto 0 40%;z-index:99;text-align:center;font:italic 22px Georgia,serif;color:#F2EEE5">This gift needs JavaScript to open.</p></noscript>
+
+<!-- Atmosphere layers (decorative) -->
+<div id="atmos" aria-hidden="true">
+  <div class="glow g1"></div><div class="glow g2"></div>
+  <div class="beam b1"></div><div class="beam b2"></div>
+</div>
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div id="flash" aria-hidden="true"></div>
+
+<!-- Header: brand + Skip / Sound -->
+<header class="top">
+  <div class="brand" aria-hidden="true">
+    <svg viewBox="0 0 32 32"><rect x="4" y="8.5" width="24" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M4.6 9.4 16 18l11.4-8.6" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>
+    <span>A Journey Worth Celebrating</span>
+  </div>
+  <div class="tools">
+    <button id="skip" class="tool skip" type="button" aria-label="Skip animation">
+      <svg class="i" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></svg><span>Skip</span>
+    </button>
+    <button id="sound" class="tool" type="button" aria-pressed="false" aria-label="Sound is off. Turn sound on">
+      <svg class="i ic-on" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg>
+      <svg class="i ic-off" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>
+      <span class="lbl">Sound off</span>
+    </button>
+  </div>
+</header>
+
+<main id="stage">
+
+  <!-- PROLOGUE · CHOOSE YOUR FLOWERS → YOUR BOUQUET -->
+  <section class="chapter ch-flowers" aria-labelledby="h-flowers">
+    <div class="inner">
+      <div class="pro-a">
+        <div class="pro-copy">
+          <p class="eyebrow" data-r="rise" data-d="150">Before we begin</p>
+          <h2 id="h-flowers" class="pro-h" tabindex="-1" data-focus>
+            <span class="line"><span data-r="mask" data-d="300">Choose your</span></span>
+            <span class="line"><span data-r="mask" data-d="430"><em>flowers.</em></span></span>
+          </h2>
+          <p class="pro-sub" data-r="rise" data-d="800">Pick up to five. They will be arranged into a bouquet, just for you.</p>
+        </div>
+        <ul class="flora-grid" aria-label="Flowers"></ul>
+        <div class="pro-bar" data-r="rise" data-d="1000">
+          <p class="count" id="fl-count" aria-live="polite"><b>0</b> / 5 selected</p>
+          <button id="arrange" class="btn-gift" type="button" disabled>
+            <svg class="i" viewBox="0 0 24 24"><path d="M12 13v8"/><path d="M12 13c-3.5 0-6-2.5-6-6 3.5 0 6 2.5 6 6z"/><path d="M12 13c3.5 0 6-2.5 6-6-3.5 0-6 2.5-6 6z"/><path d="M8 21h8"/></svg>
+            <span>Arrange my bouquet</span>
+          </button>
+          <p class="fl-note" id="fl-note" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="pro-b" hidden>
+        <div class="bq-copy">
+          <p class="eyebrow" data-bloom="cosmos">Your bouquet</p>
+          <h2 id="h-bouquet" class="bq-title" tabindex="-1">
+            <span class="sr-only">Flowers for you.</span><span class="tw" aria-hidden="true">Flowers <em>for you.</em></span><span class="caret" aria-hidden="true"></span>
+          </h2>
+          <p class="bq-sub"></p>
+        </div>
+        <figure class="bq" role="img" aria-label="A bouquet in a porcelain vase"></figure>
+        <aside class="tag" aria-label="Gift tag">
+          <p class="tag-for">For Cahya</p>
+          <p class="tag-k">In the language of flowers</p>
+          <ul class="tag-list"></ul>
+        </aside>
+        <div class="bq-actions">
+          <button id="begin" class="btn-gift" type="button">
+            <span>Continue</span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+          <button id="rechoose" class="nb" type="button">
+            <svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Choose again
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- I · THE BEGINNING -->
+  <section class="chapter ch-begin" aria-labelledby="h-begin">
+    <div class="inner">
+      <div class="begin-copy">
+        <p class="eyebrow" data-r="rise" data-d="150">A moment worth remembering</p>
+        <h1 id="h-begin" class="display">
+          <span class="line"><span data-r="mask" data-d="300">A Journey</span></span>
+          <span class="line"><span data-r="mask" data-d="450"><em>Worth</em> Celebrating</span></span>
+        </h1>
+        <p class="sub" data-r="rise" data-d="900">A Small Gift for a Big Milestone.</p>
+        <div class="cta" data-r="rise" data-d="1150">
+          <button id="open" class="btn-gift" type="button" data-focus>
+            <svg class="i ic-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+            <span class="lb-closed">Open Your Gift</span><span class="lb-open">Read the card</span>
+            <svg class="i ic-next" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+          <p class="hint">Sound is optional — switch it on at the top right.</p>
+        </div>
+      </div>
+      <button class="env" id="env" type="button" data-r="env" data-d="250" aria-label="Open the envelope — there is a card inside">
+        <span class="env-lift">
+          <span class="env-float">
+            <span class="env-body">
+              <!-- inside of the envelope: thickness edge + the shaded inner paper -->
+              <svg class="env-back" viewBox="0 0 400 270" preserveAspectRatio="none" aria-hidden="true">
+                <defs><linearGradient id="evIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#857250"/><stop offset=".45" stop-color="#A9966F"/><stop offset="1" stop-color="#C2AF89"/></linearGradient></defs>
+                <rect x="3" y="4" width="400" height="270" rx="7" fill="#7E6A48"/>
+                <rect width="400" height="270" rx="7" fill="url(#evIn)"/>
+              </svg>
+
+              <!-- the letter inside -->
+              <span class="env-card" aria-hidden="true">
+                <span class="ec-paper">
+                  <span class="ec-t">For Cahya</span>
+                  <span class="ec-rule"></span>
+                  <span class="ec-s">Every achievement has a story.</span>
+                </span>
+              </span>
+
+              <!-- front pocket: side + bottom flaps, gold-foil graduation motifs, paper grain, fold shadows -->
+              <svg class="env-pocket" viewBox="0 0 400 270" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <symbol id="mo-cap" viewBox="0 0 24 24"><path d="M12 4 23 9 12 14 1 9Z" fill="currentColor"/><path d="M6 11.6v4.1c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.1L12 14.2z" fill="currentColor" opacity=".85"/><path d="M21 9.4v6.2" stroke="currentColor" stroke-width="1"/><circle cx="21" cy="16.4" r="1.2" fill="currentColor"/></symbol>
+                  <symbol id="mo-star" viewBox="0 0 24 24"><path d="M12 2c.8 6.5 3.5 9.2 10 10-6.5.8-9.2 3.5-10 10-.8-6.5-3.5-9.2-10-10 6.5-.8 9.2-3.5 10-10z" fill="currentColor"/></symbol>
+                  <symbol id="mo-scroll" viewBox="0 0 24 24"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M12 8.5v7" stroke="currentColor" stroke-width="2.2"/><path d="M11.2 15.3 9.6 20M12.8 15.3l1.6 4.7" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></symbol>
+                  <linearGradient id="evSideL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E2D3B5"/><stop offset="1" stop-color="#EFE4CF"/></linearGradient>
+                  <linearGradient id="evSideR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#D9C9A9"/><stop offset="1" stop-color="#EADFC8"/></linearGradient>
+                  <linearGradient id="evBottom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAF4E8"/><stop offset="1" stop-color="#E9DCC2"/></linearGradient>
+                  <filter id="evGrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .38  0 0 0 0 .3  0 0 0 0 .18  0 0 0 .16 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+                  <filter id="evSoft" x="-10%" y="-10%" width="120%" height="130%"><feGaussianBlur stdDeviation="3"/></filter>
+                  <clipPath id="evShape"><rect width="400" height="270" rx="7"/></clipPath>
+                </defs>
+                <g clip-path="url(#evShape)">
+                  <path d="M0 0H8L190 146Q200 155 190 164L8 270H0Z" fill="url(#evSideL)"/>
+                  <path d="M400 0H392L210 146Q200 155 210 164L392 270H400Z" fill="url(#evSideR)"/>
+                  <!-- bottom flap casts a soft shadow on the side flaps -->
+                  <path d="M0 268L178 142Q200 126 222 142L400 268" fill="none" stroke="#5B4A2E" stroke-opacity=".35" stroke-width="5" filter="url(#evSoft)" transform="translate(0 -3)"/>
+                  <path d="M0 266L178 140Q200 125 222 140L400 266V270H0Z" fill="url(#evBottom)"/>
+                  <path d="M0 266L178 140Q200 125 222 140L400 266" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="1.2"/>
+                  <path d="M0 267.5L178 141.5Q200 126.5 222 141.5L400 267.5" fill="none" stroke="#B49C70" stroke-opacity=".55" stroke-width=".8"/>
+                  <!-- gold-foil motifs -->
+                  <g style="color:#B6955B">
+                    <use href="#mo-cap"    x="24"  y="196" width="26" height="26" transform="rotate(-14 37 209)"/>
+                    <use href="#mo-star"   x="70"  y="236" width="12" height="12"/>
+                    <use href="#mo-scroll" x="104" y="206" width="24" height="24" transform="rotate(18 116 218)"/>
+                    <use href="#mo-star"   x="150" y="226" width="9"  height="9"/>
+                    <use href="#mo-cap"    x="252" y="214" width="24" height="24" transform="rotate(12 264 226)"/>
+                    <use href="#mo-star"   x="300" y="198" width="11" height="11"/>
+                    <use href="#mo-scroll" x="330" y="228" width="26" height="26" transform="rotate(-20 343 241)"/>
+                    <use href="#mo-star"   x="372" y="192" width="9"  height="9"/>
+                    <use href="#mo-star"   x="18"  y="120" width="10" height="10"/>
+                    <use href="#mo-cap"    x="36"  y="146" width="22" height="22" transform="rotate(8 47 157)"/>
+                    <use href="#mo-star"   x="372" y="128" width="12" height="12"/>
+                    <use href="#mo-cap"    x="344" y="150" width="22" height="22" transform="rotate(-10 355 161)"/>
+                    <use href="#mo-star"   x="196" y="244" width="10" height="10"/>
+                  </g>
+                  <!-- the closed top flap casts a shadow onto the pocket -->
+                  <path class="flap-shadow" d="M0 6L174 152Q200 172 226 152L400 6" fill="none" stroke="#3E3220" stroke-opacity=".45" stroke-width="7" filter="url(#evSoft)" transform="translate(0 5)"/>
+                  <rect width="400" height="270" filter="url(#evGrain)" fill="#000"/>
+                </g>
+                <path d="M.6 6.5V262.9Q.6 269.4 7.1 269.4H392.9Q399.4 269.4 399.4 262.9V6.5" fill="none" stroke="#B9A273" stroke-opacity=".6" stroke-width="1.2"/>
+              </svg>
+
+              <!-- top flap: paper outside, navy liner inside -->
+              <span class="env-flap">
+                <svg class="flap-o" viewBox="0 0 400 168" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="evFlap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3EAD8"/><stop offset=".7" stop-color="#F8F1E4"/><stop offset="1" stop-color="#E9DCC1"/></linearGradient>
+                    <clipPath id="evFlapClip"><path d="M0 7Q0 0 7 0H393Q400 0 400 7L226 152Q200 172 174 152Z"/></clipPath>
+                  </defs>
+                  <path d="M0 7Q0 0 7 0H393Q400 0 400 7L226 152Q200 172 174 152Z" fill="url(#evFlap)"/>
+                  <g clip-path="url(#evFlapClip)">
+                    <g style="color:#B6955B">
+                      <use href="#mo-star"   x="40"  y="16" width="11" height="11"/>
+                      <use href="#mo-cap"    x="96"  y="30" width="24" height="24" transform="rotate(-8 108 42)"/>
+                      <use href="#mo-star"   x="166" y="54" width="9"  height="9"/>
+                      <use href="#mo-scroll" x="232" y="34" width="24" height="24" transform="rotate(14 244 46)"/>
+                      <use href="#mo-star"   x="300" y="18" width="12" height="12"/>
+                      <use href="#mo-cap"    x="344" y="10" width="20" height="20" transform="rotate(10 354 20)"/>
+                    </g>
+                    <rect width="400" height="168" filter="url(#evGrain)" fill="#000"/>
+                  </g>
+                  <path d="M1 6.5L174.5 151Q200 170 225.5 151L399 6.5" fill="none" stroke="#FFFFFF" stroke-opacity=".75" stroke-width="1.2"/>
+                  <path d="M1 8L174 153Q200 172.5 226 153L399 8" fill="none" stroke="#A88E5E" stroke-opacity=".6" stroke-width=".9"/>
+                </svg>
+                <svg class="flap-i" viewBox="0 0 400 168" preserveAspectRatio="none" aria-hidden="true">
+                  <defs><linearGradient id="evFlapIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CDBB97"/><stop offset=".3" stop-color="#E2D4B6"/><stop offset="1" stop-color="#ECE1C9"/></linearGradient>
+                    <clipPath id="evFlapInClip"><path d="M0 7Q0 0 7 0H393Q400 0 400 7L226 152Q200 172 174 152Z"/></clipPath></defs>
+                  <!-- drawn upside down: after the 180° fold the wide edge sits on the hinge and the tip points up -->
+                  <g transform="translate(0 168) scale(1 -1)">
+                    <path d="M0 7Q0 0 7 0H393Q400 0 400 7L226 152Q200 172 174 152Z" fill="url(#evFlapIn)"/>
+                    <g clip-path="url(#evFlapInClip)"><rect width="400" height="168" filter="url(#evGrain)" fill="#000"/></g>
+                    <path d="M1 7L174.5 151.5Q200 170.5 225.5 151.5L399 7" fill="none" stroke="#B49C70" stroke-opacity=".6" stroke-width="1"/>
+                  </g>
+                </svg>
+              </span>
+
+              <!-- navy satin ribbon, bow and a gold graduation tassel -->
+              <svg class="env-ribbon" viewBox="0 0 400 270" aria-hidden="true">
+                <defs>
+                  <linearGradient id="rbBand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1730"/><stop offset=".28" stop-color="#34507F"/><stop offset=".5" stop-color="#1F3157"/><stop offset="1" stop-color="#0B1226"/></linearGradient>
+                  <linearGradient id="rbLoop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F4A7A"/><stop offset=".45" stop-color="#1C2C50"/><stop offset="1" stop-color="#0C1428"/></linearGradient>
+                  <linearGradient id="rbLoopR" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A5A91"/><stop offset=".5" stop-color="#1E2F55"/><stop offset="1" stop-color="#0C1428"/></linearGradient>
+                  <linearGradient id="rbKnot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D5C93"/><stop offset="1" stop-color="#142140"/></linearGradient>
+                  <linearGradient id="tsGold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9C7A42"/><stop offset=".45" stop-color="#F2DFAE"/><stop offset=".6" stop-color="#D8BD85"/><stop offset="1" stop-color="#8C6C37"/></linearGradient>
+                  <filter id="rbShadow" x="-10%" y="-30%" width="120%" height="180%"><feGaussianBlur stdDeviation="3.2"/></filter>
+                </defs>
+                <g class="rb-band">
+                  <rect x="-4" y="154" width="408" height="26" fill="#000" opacity=".35" filter="url(#rbShadow)"/>
+                  <rect x="-3" y="148" width="406" height="26" fill="url(#rbBand)"/>
+                  <path d="M-3 149.2H403M-3 172.8H403" stroke="#6F86B8" stroke-opacity=".35" stroke-width=".8"/>
+                  <rect x="-3" y="148" width="5" height="26" fill="#070C1A" opacity=".6"/><rect x="398" y="148" width="5" height="26" fill="#070C1A" opacity=".6"/>
+                </g>
+                <g class="rb-bow">
+                  <g opacity=".45" filter="url(#rbShadow)" transform="translate(3 6)"><path d="M200 160C168 122 122 126 128 158C133 188 178 182 200 160ZM200 160C232 122 278 126 272 158C267 188 222 182 200 160Z" fill="#000"/></g>
+                  <path d="M196 166 168 226 180 220 186 236 205 170Z" fill="url(#rbLoop)"/>
+                  <path d="M204 166 236 222 224 218 226 234 195 170Z" fill="url(#rbLoopR)"/>
+                  <path d="M200 160C168 122 122 126 128 158C133 188 178 182 200 160Z" fill="url(#rbLoop)"/>
+                  <path d="M200 160C232 122 278 126 272 158C267 188 222 182 200 160Z" fill="url(#rbLoopR)"/>
+                  <path d="M196 160C172 140 146 142 146 158C146 170 172 172 196 160Z" fill="#0A1124" opacity=".55"/>
+                  <path d="M204 160C228 140 254 142 254 158C254 170 228 172 204 160Z" fill="#0A1124" opacity=".55"/>
+                  <path d="M136 146C150 132 176 136 192 154" fill="none" stroke="#8FA6D6" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M264 146C250 132 224 136 208 154" fill="none" stroke="#8FA6D6" stroke-opacity=".4" stroke-width="1.6" stroke-linecap="round"/>
+                  <rect x="188" y="148" width="24" height="26" rx="7" fill="url(#rbKnot)"/>
+                  <path d="M192 152h16" stroke="#A9BDE6" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round"/>
+                </g>
+                <g class="rb-tassel">
+                  <path d="M206 168C226 188 244 210 258 244" fill="none" stroke="url(#tsGold)" stroke-width="2.6" stroke-linecap="round"/>
+                  <circle cx="259" cy="250" r="8" fill="url(#tsGold)"/>
+                  <rect x="249" y="255" width="20" height="7" rx="2.5" fill="#E8D19A"/>
+                  <path d="M250 262h18l10 64h-38z" fill="url(#tsGold)"/>
+                  <path d="M252 266l-5 58M256 266l-2 59M259 266v60M262 266l2 59M266 266l5 58M269 266l7 57" stroke="#7A5C2C" stroke-opacity=".45" stroke-width=".9"/>
+                </g>
+              </svg>
+            </span>
+          </span>
+        </span>
+        <span class="env-hint"><span class="h-closed"><span class="h-click">Click to open — a card is inside</span><span class="h-tap">Tap to open — a card is inside</span></span><span class="h-open"><span class="h-click">Click the card to read it</span><span class="h-tap">Tap the card to read it</span></span></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- CARD · CONGRATULATIONS ON YOUR GRADUATION (shown with the chosen bouquet) -->
+  <section class="chapter ch-card" aria-labelledby="h-card">
+    <div class="inner">
+      <div class="burst" aria-hidden="true"></div>
+      <figure class="bq cd-bq" role="img" aria-label="Your bouquet"></figure>
+      <article class="gcard" lang="id" data-r="unfold" data-d="150">
+        <p class="eyebrow" lang="en" data-r="rise" data-d="650">Happy graduation</p>
+        <h2 id="h-card" class="gc-title" tabindex="-1" data-focus>
+          <span class="sr-only">Selamat atas pencapaian luar biasa ini, Cahya!</span>
+          <span class="gc-1 split" aria-hidden="true">Selamat atas pencapaian luar biasa ini,</span>
+          <span class="gc-2 split" aria-hidden="true">Cahya!</span>
+        </h2>
+        <p class="gc-div" data-r="fade" data-d="1900" aria-hidden="true"><svg class="gc-cap" viewBox="0 0 24 24"><use href="#mo-cap"/></svg></p>
+        <p class="gc-msg" data-r="rise" data-d="2000">Perjalanan panjang, usaha, waktu, dan segala proses yang telah kamu lalui akhirnya mengantarkanmu pada satu pencapaian yang membanggakan.</p>
+        <p class="gc-msg" data-r="rise" data-d="2180">Selamat atas keberhasilan menyelesaikan pendidikan di <b>PKN&nbsp;STAN</b> dan meraih gelar <b>Sarjana Terapan Manajemen Keuangan Negara (S.Tr.MKN)</b>.</p>
+        <p class="gc-msg" data-r="rise" data-d="2360">Semoga ilmu yang telah diperoleh menjadi bekal untuk melangkah lebih jauh, membuka banyak kesempatan, serta menghadirkan manfaat bagi banyak orang.</p>
+        <p class="gc-quote" lang="en" data-r="rise" data-d="2600"><span>This is not the end of your journey.</span> <span>It’s the beginning of something even greater.</span></p>
+        <p class="gc-msg gc-close" lang="en" data-r="rise" data-d="2800">Once again, congratulations on your <span class="gc-nw">well-deserved</span> achievement!</p>
+        <p class="gc-from" lang="en" data-r="rise" data-d="3000">With sincere wishes,</p>
+        <p class="gc-sign" data-r="rise" data-d="3150">Ibrahim Raflie Wijaya</p>
+      </article>
+      <div class="cd-actions" data-r="rise" data-d="3200">
+        <button id="cd-replay" class="nb primary" type="button">
+          <svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Replay
+        </button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Dock: previous / progress / next -->
+<nav class="dock" aria-label="Chapters">
+  <button id="prev" class="nb" type="button" aria-label="Previous chapter">
+    <svg class="i" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span>Back</span>
+  </button>
+  <div class="prog">
+    <p class="now" aria-hidden="true"><span class="rn">II</span><span class="tt">A Special Moment</span></p>
+    <ol class="bars"></ol>
+  </div>
+  <button id="next" class="nb primary" type="button" aria-label="Next chapter">
+    <span>Continue</span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+  </button>
+</nav>
+
+<p id="live" class="sr-only" aria-live="polite"></p>
+
+<div id="loader" role="status">
+  <div class="ld">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="17" width="48" height="32" rx="2.5" fill="none" stroke="currentColor" stroke-opacity=".3"/><path class="draw" pathLength="76" d="M9.2 18.4 32 35.5l22.8-17.1" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+    <p>Preparing your gift</p>
+  </div>
+</div>
+
+<script>
+{
+'use strict';
+/* =========================================================================
+   0. Utilities & configuration
+   ========================================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const frac = v => v - Math.floor(v);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const easeOut3 = x => 1 - (1 - x) ** 3;
+const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const WAAPI = typeof Element !== 'undefined' && 'animate' in Element.prototype;
+const EASE = { out: 'cubic-bezier(.22,1,.36,1)', io: 'cubic-bezier(.65,0,.35,1)', in: 'cubic-bezier(.55,0,.75,.2)', lin: 'linear' };
+
+/* Audio: leave audioSrc empty to use the built-in generative ambient score.
+   To use a real track later, put the file next to index.html (e.g. assets/audio/ambient.mp3)
+   and set audioSrc to that relative path. */
+/* story: false → flowers → envelope → congratulations card (current focus).
+   story: true  → flowers → envelope → the seven-chapter story (II–VII), kept here for later. */
+const CONFIG = { story: false, audioSrc: '', audioVolume: 0.55, storageKey: 'journey-gift:sound' };
+
+if (!WAAPI) document.documentElement.classList.add('no-waapi');
+const FAKE = { finished: Promise.resolve(), cancel() {}, pause() {}, finish() {}, play() {}, updatePlaybackRate() {}, playState: 'finished' };
+function anim(el, kf, opt) {
+  if (!WAAPI || !el) return FAKE;
+  try { return el.animate(kf, opt); } catch (e) { return FAKE; }
+}
+const settle = list => Promise.all(list.map(a => a.finished.catch(() => {})));
+
+/* =========================================================================
+   1. Single render loop (canvas field + ASCII share one rAF)
+   ========================================================================= */
+const Loop = (() => {
+  const subs = []; let last = 0, running = false;
+  function tick(ms) {
+    const t = ms / 1000, dt = last ? Math.min(64, ms - last) : 16.7; last = ms;
+    for (let i = 0; i < subs.length; i++) {
+      try { subs[i](t, dt); } catch (e) { console.error(e); subs.splice(i--, 1); }
+    }
+    requestAnimationFrame(tick);
+  }
+  return { add(fn) { subs.push(fn); if (!running) { running = true; requestAnimationFrame(tick); } } };
+})();
+
+/* =========================================================================
+   2. Matrix point cloud — one persistent canvas, formations morph per chapter
+   ========================================================================= */
+const Field = (() => {
+  const cv = $('#field');
+  const ctx = cv.getContext ? cv.getContext('2d') : null;
+  if (!ctx) { cv.style.display = 'none'; return { setScene() {}, anchor() {}, start() {} }; }
+
+  const CAMZ = 4, LR = 28;
+  const SCN = {
+    lattice: { a: 1,   lines: 0,   trail: 0,  spd: 1 },
+    tunnel:  { a: 1,   lines: 0,   trail: 4,  spd: 2.4 },
+    orbit:   { a: .85, lines: .45, trail: 16, spd: 1 },
+    astro:   { a: .8,  lines: .6,  trail: 0,  spd: 1 },
+    path:    { a: .8,  lines: 0,   trail: 0,  spd: 1 },
+    still:   { a: .42, lines: .18, trail: 0,  spd: .7 },
+    rise:    { a: .9,  lines: .3,  trail: 0,  spd: 1 },
+    burst:   { a: 1,   lines: .45, trail: 0,  spd: 1.8 }
+  };
+  let W = 0, H = 0, DPR = 1, S = 1, CX = 0, CY = 0, XA = 1, YA = 1;
+  let N = 0, M = 0, drawN = 0, LC = 10;
+  let X, Y, Z, A, SX, SY, PX, PY, SK, SA, R1, R2, R3, KIND, NT;
+  let scene = 'lattice', sceneT0 = 0, ts = 0, gA = 0, gridA = 0, lineA = 0, trailL = 0;
+  let parX = 0, parY = 0, ptX = 0, ptY = 0;
+  let TX = 0, TY = 0, TZ = 0, TA = 1, TELE = 0;
+  let AX = .5, AY = 0, AW = 1, AH = .2, AS = .7, gridGrad = null;
+  let perfAcc = 0, perfN = 0;
+
+  const sprite = document.createElement('canvas');
+  sprite.width = sprite.height = 64;
+  (() => { const g = sprite.getContext('2d'); const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, 'rgba(246,226,186,1)'); r.addColorStop(.22, 'rgba(216,189,133,.45)'); r.addColorStop(1, 'rgba(216,189,133,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 64, 64); })();
+
+  function alloc() {
+    const area = innerWidth * innerHeight;
+    let n = area > 1.1e6 ? 2700 : area > 6e5 ? 2000 : 1300;
+    if ((navigator.hardwareConcurrency || 8) <= 4) n = Math.round(n * .7);
+    if (RM) n = Math.round(n * .55);
+    N = n; M = Math.floor(n * .86); drawN = M; LC = Math.max(10, Math.floor(M / LR));
+    const f = () => new Float32Array(N);
+    X = f(); Y = f(); Z = f(); A = f(); SX = f(); SY = f(); PX = f(); PY = f(); SK = f(); SA = f(); R1 = f(); R2 = f(); R3 = f();
+    KIND = new Uint8Array(N); NT = new Uint8Array(N).fill(1);
+    for (let i = 0; i < N; i++) {
+      R1[i] = Math.random(); R2[i] = Math.random(); R3[i] = Math.random();
+      const k = Math.random();
+      KIND[i] = i < M ? (k < .13 ? 2 : k < .38 ? 1 : 0) : (k < .6 ? 2 : 0);
+      X[i] = (Math.random() - .5) * 9; Y[i] = (Math.random() - .5) * 6; Z[i] = 3 + Math.random() * 9;
+    }
+  }
+
+  function resize() {
+    W = innerWidth; H = innerHeight;
+    DPR = Math.min(window.devicePixelRatio || 1, W * H > 1.6e6 ? 1.5 : 1.75);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    CX = cv.width / 2; CY = cv.height / 2; S = Math.min(W, H) / 2 * DPR;
+    XA = W / Math.min(W, H); YA = H / Math.min(W, H);
+    gridGrad = ctx.createLinearGradient(0, CY - S * .05, 0, cv.height);
+    gridGrad.addColorStop(0, 'rgba(216,189,133,0)'); gridGrad.addColorStop(.3, 'rgba(216,189,133,.22)'); gridGrad.addColorStop(1, 'rgba(216,189,133,.5)');
+    NT.fill(1);
+  }
+
+  /* Formation functions: write the target (TX,TY,TZ,TA) for point i at time t. */
+  const F = {
+    lattice(i, t) {
+      const gx = i % LC, gz = ((i / LC) | 0) % LR;
+      const u = gx / (LC - 1) - .5, v = gz / (LR - 1);
+      TX = u * XA * 4.8; TZ = -1.3 + v * 11.5;
+      TY = YA * .56 + .17 * Math.sin(TX * 1.1 + t * .55) * Math.cos(TZ * .62 - t * .38) + .05 * Math.sin(TZ * 1.4 + t * .9);
+      TA = .4 + .6 * (1 - v * .6);
+    },
+    tunnel(i, t) {
+      const f = frac(R1[i] + t * .55), ang = i * 2.39996 + t * .3, rad = .9 + R2[i] * 1.7;
+      TX = Math.cos(ang) * rad * Math.min(XA, 1.6) * .85; TY = Math.sin(ang) * rad * .85; TZ = 9 - f * 12.5;
+      TA = Math.min(1, f * 4); if (f < .03) TELE = 1;
+    },
+    orbit(i, t) {
+      const b = (R1[i] * 5) | 0, R = 1.0 + b * .17 + R2[i] * .06, dir = b % 2 ? 1 : -1;
+      const th = i * 2.39996 + t * (.1 + b * .025) * dir;
+      const x = Math.cos(th) * R * Math.min(XA * .8, 1.55), z = Math.sin(th) * R * .95;
+      const y = (R3[i] - .5) * .16 + Math.sin(th * 3 + t * .6) * .035;
+      const c = Math.cos(.36), s = Math.sin(.36);
+      TX = x; TY = y * c - z * s - .02; TZ = y * s + z * c + .5; TA = .85;
+    },
+    astro(i, t) {
+      const ring = (R1[i] * 7) | 0, R = (.5 + ring * .13 + (R2[i] - .5) * .02) * AS, dir = ring % 2 ? 1 : -1;
+      const th = i * 2.39996 + t * .07 * dir * (1 + ring * .1);
+      const x = Math.cos(th) * R, z = Math.sin(th) * R, tilt = 1.18;
+      TX = x + AX; TY = -z * Math.sin(tilt) + AY - .16 * AH + .42 * AS; TZ = z * Math.cos(tilt) + .3; TA = .55 + .45 * (1 - ring / 7);
+    },
+    path(i, t) {   // a river of light flowing along the timeline (left→right, ascending; top→down on phones)
+      const s = frac(R1[i] + t * .022), w = Math.sin(s * 14 + t * .5 + R2[i] * 6);
+      if (AW >= AH) {
+        TX = AX + (s - .5) * 2 * AW * 1.12;
+        TY = AY + AH * (.8 - 1.63 * s) + w * .025 + (R2[i] - .5) * .07;
+      } else {
+        TX = AX + w * .04 + (R2[i] - .5) * .08;
+        TY = AY - AH + s * 2 * AH;
+      }
+      TZ = (R3[i] - .5) * 1.2 + Math.sin(s * 5 + t * .3) * .25;
+      TA = Math.pow(Math.sin(s * Math.PI), .5) * .85; if (s < .01) TELE = 1;
+    },
+    still(i, t) {
+      TX = (R1[i] - .5) * XA * 3.4 + Math.sin(t * .05 + R3[i] * 6.28) * .15;
+      TY = (R2[i] - .5) * YA * 3.2 + Math.cos(t * .04 + R1[i] * 6.28) * .12;
+      TZ = 2.5 + R3[i] * 7; TA = .6;
+    },
+    rise(i, t) {
+      const hy = YA * .86;
+      if (R3[i] < .55) {
+        const ph = R1[i] * Math.PI, R = 1.05 + (R2[i] - .5) * .05;
+        TX = -Math.cos(ph) * R * Math.min(XA * .95, 1.9);
+        TY = hy - Math.sin(ph) * R * .55 + Math.sin(t * .9 + ph * 9) * .008;
+        TZ = .6 + (R2[i] - .5) * .3; TA = .35 + .65 * Math.sin(ph);
+      } else {
+        const f = frac(R2[i] + t * .03 * (.45 + R1[i]));
+        TX = (R1[i] - .5) * XA * 2.4 + Math.sin(t * .3 + R2[i] * 9) * .08;
+        TY = hy - f * (hy + YA + .3); TZ = (frac(R1[i] * 7) - .5) * 3 + .5;
+        TA = Math.sin(f * Math.PI) * .9; if (f < .015) TELE = 1;
+      }
+    },
+    burst(i, t) {
+      const st = t - sceneT0, e = easeOut3(clamp((st - .85) / 2.6, 0, 1));
+      const yy = 1 - 2 * (i + .5) / M, r = Math.sqrt(Math.max(0, 1 - yy * yy)), ph = i * 2.39996 + t * .06;
+      const rad = (.12 + e * (1.25 + R3[i] * .35)) * Math.min(XA, YA, 1.25) * (1 + .025 * Math.sin(t * .7 + R1[i] * 6));
+      TX = Math.cos(ph) * r * rad; TY = yy * rad; TZ = Math.sin(ph) * r * rad + .4; TA = .9;
+    }
+  };
+
+  function frame(t, dt) {
+    ts = RM ? t * .15 : t;
+    const sc = SCN[scene], f = dt / 16.67, fn = F[scene];
+    gA += (sc.a - gA) * Math.min(1, .03 * f);
+    lineA += (sc.lines - lineA) * Math.min(1, .04 * f);
+    trailL += ((RM ? 0 : sc.trail) - trailL) * Math.min(1, .06 * f);
+    const gridT = scene === 'lattice' ? clamp((ts - sceneT0 - 1.4) / 1.6, 0, 1) : 0;
+    gridA += (gridT - gridA) * Math.min(1, (gridT > gridA ? .05 : .14) * f);
+    parX += (ptX - parX) * Math.min(1, .04 * f); parY += (ptY - parY) * Math.min(1, .04 * f);
+
+    /* update targets + positions */
+    const sp = sc.spd;
+    for (let i = 0; i < M; i++) {
+      TELE = 0; TA = 1; fn(i, ts);
+      if (TELE) { X[i] = TX; Y[i] = TY; Z[i] = TZ; A[i] = TA; NT[i] = 1; continue; }
+      const k = Math.min(1, (.035 + R3[i] * .035) * sp * f);
+      X[i] += (TX - X[i]) * k; Y[i] += (TY - Y[i]) * k; Z[i] += (TZ - Z[i]) * k;
+      A[i] += (TA - A[i]) * Math.min(1, .05 * f);
+    }
+    for (let i = M; i < N; i++) { // golden dust, always drifting upward
+      const fr = frac(R2[i] + ts * .006 * (.4 + R1[i]));
+      X[i] = (R1[i] - .5) * XA * 2.8 + Math.sin(ts * .18 + R3[i] * 12) * .12;
+      Y[i] = YA * 1.15 - fr * YA * 2.3; Z[i] = R3[i] * 7 - 1.5; A[i] = Math.sin(fr * Math.PI) * .8;
+      if (fr < .004) NT[i] = 1;
+    }
+
+    /* project (with gentle pointer parallax) */
+    const ry = parX * .12, rx = -parY * .07, cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
+    for (let i = 0; i < N; i++) {
+      if (i >= drawN && i < M) { SA[i] = 0; continue; }
+      const x1 = X[i] * cy + Z[i] * sy, z1 = -X[i] * sy + Z[i] * cy;
+      const y1 = Y[i] * cx - z1 * sx, z2 = Y[i] * sx + z1 * cx, d = z2 + CAMZ;
+      if (d < .35) { SA[i] = 0; NT[i] = 1; continue; }
+      const ox = SX[i], oy = SY[i], k = CAMZ / d;
+      SX[i] = CX + x1 * k * S; SY[i] = CY + y1 * k * S; SK[i] = k;
+      if (NT[i]) { PX[i] = SX[i]; PY[i] = SY[i]; NT[i] = 0; } else { PX[i] = ox; PY[i] = oy; }
+      SA[i] = A[i] * gA * clamp((15 - d) / 9, 0, 1) * clamp((d - .35) * 1.5, 0, 1);
+    }
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    /* matrix grid (lattice only) */
+    if (gridA > .01) {
+      // lines on every second row/column, skipping off-screen segments (keeps raster cost low)
+      ctx.lineWidth = DPR * .6; ctx.strokeStyle = gridGrad; ctx.globalAlpha = gridA * .6 * gA; ctx.beginPath();
+      const cw = cv.width, chh = cv.height, off = (i, j) => (SX[i] < 0 && SX[j] < 0) || (SX[i] > cw && SX[j] > cw) || (SY[i] > chh && SY[j] > chh);
+      for (let r = 1; r < LR; r += 2) for (let c = 0; c < LC - 2; c += 2) {
+        const i = r * LC + c, j = i + 2; if (j >= drawN) break;
+        if (SA[i] < .02 || SA[j] < .02 || off(i, j)) continue; ctx.moveTo(SX[i], SY[i]); ctx.lineTo(SX[j], SY[j]);
+      }
+      for (let r = 1; r < LR - 2; r += 2) for (let c = 0; c < LC; c += 2) {
+        const i = r * LC + c, j = i + 2 * LC; if (j >= drawN) break;
+        if (SA[i] < .02 || SA[j] < .02 || off(i, j)) continue; ctx.moveTo(SX[i], SY[i]); ctx.lineTo(SX[j], SY[j]);
+      }
+      ctx.stroke();
+    }
+
+    /* subtle constellation lines */
+    if (lineA > .02) {
+      ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = DPR * .6; ctx.strokeStyle = 'rgb(216,189,133)';
+      const md = Math.min(W, H) * .12 * DPR, md2 = md * md, step = Math.max(1, Math.floor(drawN / 110));
+      for (let a = 0; a < drawN; a += step) {
+        if (SA[a] < .08) continue;
+        for (let b = a + step; b < drawN; b += step) {
+          if (SA[b] < .08) continue;
+          const dx = SX[a] - SX[b], dy = SY[a] - SY[b], d2 = dx * dx + dy * dy;
+          if (d2 < md2) {
+            ctx.globalAlpha = (1 - d2 / md2) * .22 * lineA * Math.min(SA[a], SA[b]);
+            ctx.beginPath(); ctx.moveTo(SX[a], SY[a]); ctx.lineTo(SX[b], SY[b]); ctx.stroke();
+          }
+        }
+      }
+    }
+
+    /* golden light trails */
+    if (trailL > .3) {
+      ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = DPR * .9; ctx.strokeStyle = 'rgb(216,189,133)';
+      ctx.globalAlpha = .3 * gA; ctx.beginPath();
+      const all = scene === 'tunnel', maxL = 170 * DPR;
+      for (let i = 0; i < drawN; i++) {
+        if (SA[i] < .05 || (!all && KIND[i] !== 2)) continue;
+        let dx = (PX[i] - SX[i]) * trailL, dy = (PY[i] - SY[i]) * trailL;
+        const l2 = dx * dx + dy * dy; if (l2 < 2) continue;
+        if (l2 > maxL * maxL) { const s = maxL / Math.sqrt(l2); dx *= s; dy *= s; }
+        ctx.moveTo(SX[i], SY[i]); ctx.lineTo(SX[i] + dx, SY[i] + dy);
+      }
+      ctx.stroke();
+    }
+
+    /* points: ivory + silver, then gold with bloom */
+    ctx.globalCompositeOperation = 'source-over';
+    const base = DPR * 1.05;
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.fillStyle = pass ? 'rgb(184,186,194)' : 'rgb(242,238,229)';
+      for (let i = 0; i < N; i++) {
+        if (KIND[i] !== pass) continue; const a = SA[i]; if (a < .02 || SX[i] < -4 || SY[i] < -4 || SX[i] > cv.width + 4 || SY[i] > cv.height + 4) continue;
+        const s = base * (.7 + R1[i] * .9) * SK[i];
+        ctx.globalAlpha = a > 1.25 ? 1 : a * .8; ctx.fillRect(SX[i] - s / 2, SY[i] - s / 2, s, s);
+      }
+    }
+    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgb(242,222,176)';
+    for (let i = 0; i < N; i++) {
+      if (KIND[i] !== 2) continue; const a = SA[i]; if (a < .02 || SX[i] < -40 || SY[i] < -40 || SX[i] > cv.width + 40 || SY[i] > cv.height + 40) continue;
+      const s = base * (1 + R1[i] * 1.2) * SK[i], g = s * 7;
+      ctx.globalAlpha = Math.min(1, a * .32); ctx.drawImage(sprite, SX[i] - g / 2, SY[i] - g / 2, g, g);
+      ctx.globalAlpha = Math.min(1, a); ctx.fillRect(SX[i] - s / 2, SY[i] - s / 2, s, s);
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+
+    /* adaptive quality: shed points if frames are consistently slow */
+    if (t > 4 && !document.hidden) {
+      perfAcc += dt; perfN++;
+      if (perfN >= 90) { if (perfAcc / perfN > 24 && drawN > 600) drawN = Math.floor(drawN * .8); perfAcc = 0; perfN = 0; }
+    }
+  }
+
+  return {
+    start() {
+      alloc(); resize();
+      let rq = 0; addEventListener('resize', () => { cancelAnimationFrame(rq); rq = requestAnimationFrame(resize); });
+      addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; ptX = e.clientX / W - .5; ptY = e.clientY / H - .5; }, { passive: true });
+      Loop.add(frame);
+    },
+    setScene(name) { if (!F[name] || name === scene) return; scene = name; sceneT0 = ts; },
+    /* tie a formation to a DOM element (px → world units): the astrolabe under the cap, the river along the timeline */
+    anchor(rect) {
+      if (!rect || (!rect.width && !rect.height)) return;
+      const u = Math.min(W, H) / 2;
+      AX = (rect.left + rect.width / 2 - W / 2) / u; AY = (rect.top + rect.height / 2 - H / 2) / u;
+      AW = rect.width / 2 / u; AH = rect.height / 2 / u;
+      AS = clamp(rect.width / u * .62 / 1.28, .45, 1.05);
+    }
+  };
+})();
+
+/* =========================================================================
+   3. 3D ASCII mortarboard — z-buffered point rasteriser into a <pre>
+   ========================================================================= */
+const Ascii = (() => {
+  const pre = $('#ascii'), box = pre && pre.parentElement;
+  const RAMP = '.:-=+*#%@', NR = RAMP.length, COLS = 68, ROWS = 30, K2 = 4.2, K1 = 48;
+  const zb = new Float32Array(COLS * ROWS), ob = new Int8Array(COLS * ROWS);
+  const L = (() => { const v = [-.75, .42, -.5], l = Math.hypot(...v); return v.map(x => x / l); })();
+  let G = null, on = false, last = 0, ratio = 1.66;
+
+  function build() {
+    const a = [];
+    // each sample: position, unit normal, material brightness (m)
+    const P = (x, y, z, nx, ny, nz, m = 1) => { const l = Math.hypot(nx, ny, nz) || 1; a.push(x, y, z, nx / l, ny / l, nz / l, m); };
+    const yt = .30, yb = .245, h = 1, st = .022;
+    for (let u = -h; u <= h + 1e-6; u += st) for (let v = -h; v <= h + 1e-6; v += st) {                                    // board top, with stitched border rings
+      const r = Math.max(Math.abs(u), Math.abs(v)); P(u, yt, v, 0, 1, 0, (r > .9 && r < .95) || (r > .62 && r < .655) ? 1.25 : .78);
+    }
+    for (let u = -h; u <= h + 1e-6; u += st * 1.7) for (let v = -h; v <= h + 1e-6; v += st * 1.7) P(u, yb, v, 0, -1, 0); // board underside
+    for (let u = -h; u <= h + 1e-6; u += st) for (let y = yb; y <= yt + 1e-6; y += .014) {                                 // board edges
+      P(u, y, h, 0, 0, 1, 1.3); P(u, y, -h, 0, 0, -1, 1.3); P(h, y, u, 1, 0, 0, 1.3); P(-h, y, u, -1, 0, 0, 1.3);
+    }
+    for (let q = 0; q < Math.PI * 2; q += .028) for (let y = -.34; y <= yb + 1e-6; y += .018) {                            // skull band
+      const k = (yb - y) / (yb + .34), r = .56 + .06 * k, c = Math.cos(q), s = Math.sin(q);
+      P(c * r, y, s * r * .92, c, -.1, s, .85);
+    }
+    for (let q = 0; q < Math.PI * 2; q += .12) {                                                                            // button
+      for (let r = 0; r <= .09; r += .018) P(Math.cos(q) * r, .335, Math.sin(q) * r, 0, 1, 0, 1.4);
+      for (let y = yt; y <= .335; y += .01) P(Math.cos(q) * .09, y, Math.sin(q) * .09, Math.cos(q), 0, Math.sin(q), 1.4);
+    }
+    const tube = (p, q, r) => {                                                                                               // tassel cord
+      const d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], len = Math.hypot(...d), u = d.map(x => x / len);
+      let n1 = [u[1] * 0 - u[2] * 1, u[2] * 0 - u[0] * 0, u[0] * 1 - u[1] * 0];
+      if (Math.hypot(...n1) < .1) n1 = [1, 0, 0];
+      const l1 = Math.hypot(...n1); n1 = n1.map(x => x / l1);
+      const n2 = [u[1] * n1[2] - u[2] * n1[1], u[2] * n1[0] - u[0] * n1[2], u[0] * n1[1] - u[1] * n1[0]];
+      for (let t = 0; t <= 1; t += .008) for (let k = 0; k < 10; k++) {
+        const ang = k / 10 * Math.PI * 2, c = Math.cos(ang), s = Math.sin(ang);
+        const nx = n1[0] * c + n2[0] * s, ny = n1[1] * c + n2[1] * s, nz = n1[2] * c + n2[2] * s;
+        P(p[0] + d[0] * t + nx * r, p[1] + d[1] * t + ny * r, p[2] + d[2] * t + nz * r, nx, ny, nz, 1.5);
+      }
+    };
+    tube([0, .34, 0], [.99, .315, .42], .022);
+    tube([.99, .315, .42], [1.03, -.08, .44], .022);
+    for (let q = 0; q < Math.PI * 2; q += .18) for (let y = -.44; y <= -.08; y += .012) {                                  // tassel
+      const k = (-.08 - y) / .36, r = .03 + .06 * k;
+      P(1.03 + Math.cos(q) * r, y, .44 + Math.sin(q) * r, Math.cos(q), -.25, Math.sin(q), 1.5);
+    }
+    return new Float32Array(a);
+  }
+
+  function render(t) {
+    if (!G) return;
+    const A = t * .55, B = -.42 + .05 * Math.sin(t * .6), C = .07 * Math.sin(t * .45);
+    const cA = Math.cos(A), sA = Math.sin(A), cB = Math.cos(B), sB = Math.sin(B), cC = Math.cos(C), sC = Math.sin(C);
+    zb.fill(0); ob.fill(-1);
+    for (let p = 0; p < G.length; p += 7) {
+      const x = G[p], y = G[p + 1], z = G[p + 2], nx = G[p + 3], ny = G[p + 4], nz = G[p + 5], m = G[p + 6];
+      const x1 = x * cA + z * sA, z1 = -x * sA + z * cA, nx1 = nx * cA + nz * sA, nz1 = -nx * sA + nz * cA;
+      const y2 = y * cB - z1 * sB, z2 = y * sB + z1 * cB, ny2 = ny * cB - nz1 * sB, nz2 = ny * sB + nz1 * cB;
+      const x3 = x1 * cC - y2 * sC, y3 = x1 * sC + y2 * cC, nx3 = nx1 * cC - ny2 * sC, ny3 = nx1 * sC + ny2 * cC;
+      const ooz = 1 / (z2 + K2);
+      const xp = (COLS / 2 + K1 * ooz * x3 * ratio) | 0, yp = (ROWS / 2 - 2.5 - K1 * ooz * y3) | 0;
+      if (xp < 0 || xp >= COLS || yp < 0 || yp >= ROWS) continue;
+      const idx = yp * COLS + xp;
+      if (ooz > zb[idx]) {
+        zb[idx] = ooz;
+        const lum = clamp((clamp(nx3 * L[0] + ny3 * L[1] + nz2 * L[2], 0, 1) * .8 + .15) * m, 0, .999);
+        ob[idx] = (lum * NR) | 0;
+      }
+    }
+    let s = '';
+    for (let r = 0; r < ROWS; r++) {
+      let line = '';
+      for (let c = 0; c < COLS; c++) { const v = ob[r * COLS + c]; line += v < 0 ? ' ' : RAMP[v]; }
+      s += r < ROWS - 1 ? line + '\n' : line;
+    }
+    pre.textContent = s;
+  }
+
+  function measure() {
+    const m = document.createElement('span');
+    m.textContent = 'M'.repeat(20);
+    m.style.cssText = 'position:absolute;left:-9999px;top:0;white-space:pre;font:100px/1 ' + getComputedStyle(pre).fontFamily;
+    document.body.appendChild(m);
+    const w = m.getBoundingClientRect().width / 20 / 100; m.remove();
+    if (w > .3 && w < 1) ratio = 1 / w;
+    return w > .3 && w < 1 ? w : .6;
+  }
+  let cw = .6;
+  function fit() {
+    if (!box || !box.clientWidth) return;
+    const w = box.clientWidth * .92, h = box.clientHeight * (matchMedia('(max-width:820px)').matches ? 1.05 : .82);
+    pre.style.fontSize = Math.max(5, Math.min(w / (COLS * cw), h / ROWS)).toFixed(2) + 'px';
+  }
+
+  return {
+    init() {
+      if (!pre) return;
+      G = build(); cw = measure(); fit(); render(1.1);
+      if ('ResizeObserver' in window) new ResizeObserver(fit).observe(box); else addEventListener('resize', fit);
+      Loop.add(t => { if (on && !RM && t - last >= 1 / 30) { last = t; render(t); } });
+    },
+    start() { on = true; fit(); },
+    stop() { on = false; }
+  };
+})();
+
+/* =========================================================================
+   4. Sound — opt-in only. Generative ambient piano + pad (Web Audio),
+      or an external file if CONFIG.audioSrc is set. Preference kept per session.
+   ========================================================================= */
+const Sound = (() => {
+  const btn = $('#sound'), lbl = $('.lbl', btn);
+  let ctx = null, master = null, bus = null, on = false, padT = 0, melT = 0, ci = 0, ext = null, extFade = 0;
+  let pref = false;
+  try { pref = sessionStorage.getItem(CONFIG.storageKey) === 'on'; } catch (e) { /* storage unavailable */ }
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  const CHORDS = [[48, 55, 59, 64], [45, 52, 55, 60], [41, 48, 57, 64], [43, 50, 59, 62]];
+  const MEL = [64, 67, 72, 74, 76, 79, 81, 84];
+
+  function ensure() {
+    if (ctx) return true;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    try { ctx = new AC(); } catch (e) { return false; }
+    master = ctx.createGain(); master.gain.value = 0;
+    const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
+    bus = ctx.createGain();
+    const dry = ctx.createGain(); dry.gain.value = .7;
+    const wet = ctx.createGain(); wet.gain.value = .5;
+    const rv = ctx.createConvolver(); rv.buffer = impulse(3.4);
+    bus.connect(dry); dry.connect(master); bus.connect(rv); rv.connect(wet); wet.connect(master);
+    return true;
+  }
+  function impulse(sec) {
+    const len = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+    return b;
+  }
+  function pad(chord) {
+    const t = ctx.currentTime, lp = ctx.createBiquadFilter(), g = ctx.createGain();
+    lp.type = 'lowpass'; lp.frequency.value = 760; lp.Q.value = .4;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + 3.5); g.gain.setValueAtTime(.05, t + 8); g.gain.linearRampToValueAtTime(0, t + 12.5);
+    lp.connect(g); g.connect(bus);
+    chord.forEach(m => [-5, 5].forEach((det, k) => {
+      const o = ctx.createOscillator(); o.type = k ? 'triangle' : 'sine'; o.frequency.value = mtof(m); o.detune.value = det;
+      o.connect(lp); o.start(t); o.stop(t + 13);
+    }));
+  }
+  function note(m, vel, when = 0) {
+    const t = ctx.currentTime + .02 + when, f = mtof(m), g = ctx.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07 * vel, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + 3.2);
+    g.connect(bus);
+    [[1, 'sine', 1], [2, 'sine', .2], [3, 'triangle', .05]].forEach(([hm, type, amp]) => {
+      const o = ctx.createOscillator(), og = ctx.createGain(); o.type = type; o.frequency.value = f * hm; og.gain.value = amp;
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + 3.3);
+    });
+  }
+  function loopPad() { if (!on) return; pad(CHORDS[ci]); ci = (ci + 1) % CHORDS.length; padT = setTimeout(loopPad, 8000); }
+  function loopMel() {
+    if (!on) return;
+    const m = MEL[(Math.random() * MEL.length) | 0]; note(m, .65 + Math.random() * .35);
+    if (Math.random() < .3) note(m - 5, .45, .28);
+    melT = setTimeout(loopMel, 1800 + Math.random() * 2600);
+  }
+  function fadeExt(to, ms) {
+    cancelAnimationFrame(extFade); const from = ext.volume, t0 = performance.now();
+    const step = n => { const k = clamp((n - t0) / ms, 0, 1); ext.volume = from + (to - from) * k; if (k < 1) extFade = requestAnimationFrame(step); else if (to === 0) ext.pause(); };
+    extFade = requestAnimationFrame(step);
+  }
+  function enable() {
+    on = true;
+    if (ensure()) {
+      ctx.resume().catch(() => {});
+      master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(.9, ctx.currentTime, .8);
+    }
+    if (CONFIG.audioSrc) {
+      if (!ext) { ext = new Audio(CONFIG.audioSrc); ext.loop = true; ext.preload = 'auto'; ext.volume = 0;
+        ext.addEventListener('error', () => { console.warn('Audio file not found; using the generative score.'); ext = null; if (on && ctx) { loopPad(); loopMel(); } }); }
+      if (ext) { ext.play().then(() => fadeExt(CONFIG.audioVolume, 1800)).catch(() => {}); return; }
+    }
+    if (ctx) { clearTimeout(padT); clearTimeout(melT); loopPad(); melT = setTimeout(loopMel, 1400); }
+  }
+  function disable() {
+    on = false; clearTimeout(padT); clearTimeout(melT);
+    if (ext) fadeExt(0, 600);
+    if (ctx) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0, ctx.currentTime, .22);
+      setTimeout(() => { if (!on && ctx) ctx.suspend().catch(() => {}); }, 1400); }
+  }
+  function paint() {
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', on ? 'Sound is on. Turn sound off' : 'Sound is off. Turn sound on');
+    lbl.textContent = on ? 'Sound on' : 'Sound off';
+  }
+  function set(v) {
+    v ? enable() : disable(); pref = v;
+    try { sessionStorage.setItem(CONFIG.storageKey, v ? 'on' : 'off'); } catch (e) { /* ignore */ }
+    paint();
+  }
+  return {
+    init() { paint(); btn.addEventListener('click', () => set(!on)); },
+    pluck(i) { if (on && ctx) note(MEL[(i * 3) % MEL.length], .5); },
+    resumeIfPreferred() { if (pref && !on) set(true); },
+    chime() {
+      if (!on || !ctx) return;
+      const t = ctx.currentTime;
+      [[88, 0], [95, .08]].forEach(([m, d]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = mtof(m);
+        g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.028, t + d + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d + 1.6);
+        o.connect(g); g.connect(bus); o.start(t + d); o.stop(t + d + 1.7);
+      });
+    }
+  };
+})();
+
+/* =========================================================================
+   5. Text splitting for kinetic typography
+   ========================================================================= */
+function split(el) {
+  const words = el.textContent.trim().split(/\s+/), chars = [];
+  el.textContent = '';
+  words.forEach((w, wi) => {
+    const ws = document.createElement('span'); ws.className = 'w';
+    for (const ch of w) { const c = document.createElement('span'); c.className = 'c'; c.textContent = ch; ws.appendChild(c); chars.push(c); }
+    el.appendChild(ws);
+    if (wi < words.length - 1) el.appendChild(document.createTextNode(' '));
+  });
+  return chars;
+}
+
+/* =========================================================================
+   6. Reveal presets (declarative: data-r="preset" data-d="delay ms")
+   ========================================================================= */
+const PRESET = {
+  mask:   { d: 1150, k: [{ opacity: 0, transform: 'translate3d(0,105%,0) rotate(1.5deg)' }, { opacity: 1, transform: 'translate3d(0,0,0) rotate(0deg)' }] },
+  rise:   { d: 900,  k: [{ opacity: 0, transform: 'translate3d(0,22px,0)', filter: 'blur(4px)' }, { opacity: 1, transform: 'translate3d(0,0,0)', filter: 'blur(0px)' }] },
+  fade:   { d: 1100, k: [{ opacity: 0 }, { opacity: 1 }] },
+  blur:   { d: 1500, k: [{ opacity: 0, transform: 'scale(1.05)', filter: 'blur(14px)' }, { opacity: 1, transform: 'scale(1)', filter: 'blur(0px)' }] },
+  env:    { d: 1700, k: [{ opacity: 0, transform: 'translate3d(0,48px,0) rotate(-9deg) scale(.9)' }, { opacity: 1, transform: 'translate3d(0,0,0) rotate(-3deg) scale(1)' }] },
+  wipe:   { d: 1400, e: 'io', k: [{ opacity: 1, clipPath: 'inset(0 100% 0 0)' }, { opacity: 1, clipPath: 'inset(0 0% 0 0)' }] },
+  vline:  { d: 1000, k: [{ opacity: 1, transform: 'scaleY(0)' }, { opacity: 1, transform: 'scaleY(1)' }] },
+  draw:   { d: 1800, e: 'io', k: [{ opacity: 1, strokeDashoffset: 1.01 }, { opacity: 1, strokeDashoffset: 0 }] },
+  unfold: { d: 1500, k: [{ opacity: 0, transform: 'perspective(1600px) translate3d(0,56px,0) rotateX(14deg) scale(.97)', filter: 'blur(6px)' },
+                         { opacity: 1, transform: 'perspective(1600px) translate3d(0,0,0) rotateX(0deg) scale(1)', filter: 'blur(0px)' }] },
+  sun:    { d: 2800, k: [{ opacity: 0, transform: 'translate3d(-50%,90px,0) scale(.9)' }, { opacity: 1, transform: 'translate3d(-50%,0,0) scale(1)' }] }
+};
+function runReveals(root) {
+  return $$('[data-r]', root).map(el => {
+    const p = PRESET[el.dataset.r]; if (!p) return FAKE;
+    let k = p.k;
+    if (RM) { const end = Object.assign({}, p.k[p.k.length - 1]); k = [Object.assign({}, end, { opacity: 0 }), end]; }
+    return anim(el, k, { duration: RM ? 500 : (+el.dataset.t || p.d), delay: (+el.dataset.d || 0) * (RM ? .3 : 1), easing: EASE[p.e || 'out'], fill: 'both' });
+  });
+}
+
+/* =========================================================================
+   Flora — eight hand-built SVG flowers (symbols), stems, leaves, porcelain vase
+   ========================================================================= */
+const FLOWERS = [
+  { id: 'sunflower', name: 'Sunflower',  mean: 'optimism',         dot: '#F2C14E' },
+  { id: 'cosmos',    name: 'Cosmos',     mean: 'harmony',          dot: '#A9C3F0' },
+  { id: 'anthurium', name: 'Anthurium',  mean: 'abundance',        dot: '#EE8C74' },
+  { id: 'orchid',    name: 'Orchid',     mean: 'strength & grace', dot: '#E2A6C6' },
+  { id: 'rose',      name: 'Peach rose', mean: 'gratitude',        dot: '#F3B396' },
+  { id: 'lily',      name: 'Lily',       mean: 'renewal',          dot: '#E4ECD2' },
+  { id: 'daffodil',  name: 'Daffodil',   mean: 'new beginnings',   dot: '#F7C843' },
+  { id: 'peony',     name: 'Peony',      mean: 'prosperity',       dot: '#9C7FDB' }
+];
+
+const Flora = (() => {
+  const f2 = n => +(+n).toFixed(2);
+  const ring = (n, fn) => Array.from({ length: n }, (_, i) => fn(i, i * 360 / n)).join('');
+  const lin = (id, stops, x1 = 0, y1 = 1, x2 = 0, y2 = 0) =>
+    `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</linearGradient>`;
+  const rad = (id, stops, cx = .5, cy = .5, r = .5, fx = cx, fy = cy) =>
+    `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}" fx="${fx}" fy="${fy}">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</radialGradient>`;
+  /* a petal pointing up (−y) from the origin */
+  const petal = (l, w, k = .5) => `M0 0C${f2(w)} ${f2(-l * .22)} ${f2(w * 1.06)} ${f2(-l * k * 1.32)} 0 ${f2(-l)}C${f2(-w * 1.06)} ${f2(-l * k * 1.32)} ${f2(-w)} ${f2(-l * .22)} 0 0Z`;
+  /* a ruffled (scalloped) petal for peony */
+  const ruffle = (w, h) => `M${f2(-w)} 0C${f2(-w * 1.18)} ${f2(-h * .55)} ${f2(-w * .74)} ${f2(-h * .96)} ${f2(-w * .36)} ${f2(-h)}Q${f2(-w * .18)} ${f2(-h * .86)} 0 ${f2(-h * 1.05)}Q${f2(w * .18)} ${f2(-h * .86)} ${f2(w * .36)} ${f2(-h)}C${f2(w * .74)} ${f2(-h * .96)} ${f2(w * 1.18)} ${f2(-h * .55)} ${f2(w)} 0C${f2(w * .5)} ${f2(h * .22)} ${f2(-w * .5)} ${f2(h * .22)} ${f2(-w)} 0Z`;
+
+  const DEFS = [
+    lin('g-sun-b', [[0, '#C9861A'], [1, '#F0B53A']]),
+    lin('g-sun-f', [[0, '#E9A422'], [.55, '#F8CB45'], [1, '#FFE184']]),
+    rad('g-sun-c', [[0, '#6B4119'], [.6, '#4A2A10'], [1, '#2E1808']]),
+    lin('g-cos', [[0, '#7F9FDB'], [.5, '#A9C3F0'], [1, '#DCE8FC']]),
+    rad('g-ant', [[0, '#FBC1AE'], [.55, '#F1957C'], [1, '#DE6A54']], .48, .62, .62),
+    lin('g-ant-s', [[0, '#E6C25E'], [1, '#FBF0C2']], 0, 1, 0, 0),
+    rad('g-orc', [[0, '#FFF8FB'], [.55, '#F5D4E4'], [1, '#E3A2C3']], .5, .5, .55),
+    rad('g-orc2', [[0, '#FFFFFF'], [1, '#EDC0D6']], .5, .5, .6),
+    lin('g-rose', [[0, '#E58A6B'], [.45, '#F4AE8F'], [1, '#FDE3D3']]),
+    lin('g-rose-in', [[0, '#D9765A'], [1, '#F7C2A6']]),
+    lin('g-lily', [[0, '#CFE2B2'], [.35, '#F6F8EC'], [1, '#FFFDF8']]),
+    lin('g-daf', [[0, '#E9DDBA'], [.4, '#F8F1DD'], [1, '#FFFDF5']]),
+    rad('g-cor', [[0, '#D8860C'], [.45, '#F3B42A'], [.8, '#FFD45A'], [1, '#F6C23A']]),
+    lin('g-peo', [[0, '#4B2C93'], [.55, '#8463CF'], [1, '#C7B2F1']]),
+    lin('g-peo-in', [[0, '#3C2079'], [1, '#9F84E0']]),
+    lin('g-leaf', [[0, '#5F7E47'], [1, '#A2BC82']], 0, 0, 1, 0),
+    lin('g-vase', [[0, '#BFB49D'], [.22, '#EEE7D8'], [.4, '#FFFDF8'], [.7, '#E7DFCF'], [1, '#B3A78E']], 0, 0, 1, 0),
+    lin('g-gold', [[0, '#9C7A42'], [.35, '#F2DFAE'], [.6, '#D8BD85'], [1, '#8C6C37']], 0, 0, 1, 0),
+    rad('g-shadow', [[0, '#000', .55], [1, '#000', 0]])
+  ].join('');
+
+  /* seeds of the sunflower disc on a golden-angle spiral */
+  const seeds = Array.from({ length: 120 }, (_, k) => {
+    const r = 32 * Math.sqrt((k + .5) / 120), a = k * 2.39996;
+    return `<circle cx="${f2(Math.cos(a) * r)}" cy="${f2(Math.sin(a) * r)}" r="${f2(1 + r / 40)}" fill="${k % 3 ? '#2A1607' : '#8C5B24'}" fill-opacity=".85"/>`;
+  }).join('');
+
+  /* ruffled daffodil corona */
+  const corona = (() => {
+    const pts = []; for (let i = 0; i <= 96; i++) { const a = i / 96 * Math.PI * 2, r = 31 + 2.4 * Math.sin(a * 15); pts.push(`${f2(Math.cos(a) * r)} ${f2(Math.sin(a) * r)}`); }
+    return 'M' + pts.join('L') + 'Z';
+  })();
+
+  const SYM = {
+    sunflower: `<g transform="translate(100 100)">
+      ${ring(22, (i, a) => `<path d="${petal(88, 12.5, .55)}" transform="rotate(${f2(a + 8.2)})" fill="url(#g-sun-b)"/>`)}
+      ${ring(22, (i, a) => `<path d="${petal(80, 11.5, .5)}" transform="rotate(${f2(a)})" fill="url(#g-sun-f)" stroke="#D9981E" stroke-width=".6" stroke-opacity=".45"/><path d="M0 -36L0 -70" transform="rotate(${f2(a)})" stroke="#FFF1B8" stroke-width=".8" stroke-opacity=".5"/>`)}
+      <circle r="38" fill="url(#g-sun-c)"/>${seeds}
+      <circle r="38" fill="none" stroke="#9A6526" stroke-width="2.5" stroke-opacity=".55"/></g>`,
+
+    cosmos: `<g transform="translate(100 100) rotate(11)">
+      ${ring(8, (i, a) => `<g transform="rotate(${a})"><path d="M0 0C8 -18 23 -56 21 -82L14 -77L7 -86L0 -79L-7 -86L-14 -77L-21 -82C-23 -56 -8 -18 0 0Z" fill="url(#g-cos)" stroke="#7896CF" stroke-width=".7" stroke-opacity=".55"/>
+        <path d="M0 -10V-74M0 -14C5 -34 11 -52 15 -72M0 -14C-5 -34 -11 -52 -15 -72" fill="none" stroke="#6D8DCB" stroke-width=".8" stroke-opacity=".35"/></g>`)}
+      <circle r="15" fill="#F0B93A"/>${ring(16, (i, a) => `<circle cx="0" cy="-10" r="1.7" fill="#C78812" transform="rotate(${a})"/>`)}<circle r="6" fill="#E3A01D"/></g>`,
+
+    anthurium: `<g transform="rotate(-12 100 100)">
+      <path d="M100 168C84 184 40 180 36 140C32 98 68 52 100 18C132 52 168 98 164 140C160 180 116 184 100 168Z" fill="url(#g-ant)" stroke="#D2634E" stroke-width="1" stroke-opacity=".5"/>
+      <g fill="none" stroke="#FFE2D6" stroke-opacity=".55" stroke-width="1.1">
+        <path d="M100 166V30"/><path d="M100 160C80 140 62 120 52 96"/><path d="M100 160C120 140 138 120 148 96"/>
+        <path d="M100 160C78 150 56 146 42 140"/><path d="M100 160C122 150 144 146 158 140"/><path d="M100 150C88 120 84 86 90 56"/><path d="M100 150C112 120 116 86 110 56"/></g>
+      <ellipse cx="74" cy="92" rx="13" ry="30" transform="rotate(-24 74 92)" fill="#fff" fill-opacity=".16"/>
+      <path d="M102 146Q98 112 86 84" fill="none" stroke="url(#g-ant-s)" stroke-width="11" stroke-linecap="round"/>
+      <path d="M102 146Q98 112 86 84" fill="none" stroke="#C99A2E" stroke-width="11" stroke-linecap="round" stroke-dasharray="1.2 3" stroke-opacity=".35"/></g>`,
+
+    orchid: `<g>
+      <ellipse cx="100" cy="50" rx="21" ry="40" fill="url(#g-orc2)" stroke="#D99ABA" stroke-width=".8"/>
+      <ellipse cx="70" cy="142" rx="17" ry="38" transform="rotate(38 70 142)" fill="url(#g-orc2)" stroke="#D99ABA" stroke-width=".8"/>
+      <ellipse cx="130" cy="142" rx="17" ry="38" transform="rotate(-38 130 142)" fill="url(#g-orc2)" stroke="#D99ABA" stroke-width=".8"/>
+      <ellipse cx="60" cy="92" rx="44" ry="38" transform="rotate(-16 60 92)" fill="url(#g-orc)" stroke="#D58FB2" stroke-width=".9"/>
+      <ellipse cx="140" cy="92" rx="44" ry="38" transform="rotate(16 140 92)" fill="url(#g-orc)" stroke="#D58FB2" stroke-width=".9"/>
+      <g fill="none" stroke="#CF6FA0" stroke-opacity=".32" stroke-width=".9">
+        <path d="M92 98C76 92 52 88 26 92M92 100C74 104 52 110 34 118M92 96C78 82 60 70 44 64"/>
+        <path d="M108 98C124 92 148 88 174 92M108 100C126 104 148 110 166 118M108 96C122 82 140 70 156 64"/></g>
+      <path d="M84 108C78 122 84 144 100 152C116 144 122 122 116 108C108 116 92 116 84 108Z" fill="#B23F79"/>
+      <path d="M84 108C74 104 70 96 76 92M116 108C126 104 130 96 124 92" fill="none" stroke="#C4528B" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="100" cy="113" rx="9" ry="6" fill="#F2C14E"/><ellipse cx="100" cy="97" rx="6.5" ry="9.5" fill="#FDF4F8" stroke="#E5B5CD" stroke-width=".8"/>
+      <path d="M90 128C96 134 104 134 110 128" fill="none" stroke="#E07CAD" stroke-width="1.2" stroke-opacity=".7"/></g>`,
+
+    rose: `<g transform="translate(100 100)">
+      ${[{ n: 7, d: 52, rx: 35, ry: 31, o: 0, g: 'g-rose' }, { n: 6, d: 38, rx: 29, ry: 26, o: 26, g: 'g-rose' }, { n: 5, d: 24, rx: 23, ry: 20, o: 9, g: 'g-rose-in' }, { n: 4, d: 12, rx: 16, ry: 14, o: 44, g: 'g-rose-in' }]
+        .map(L => ring(L.n, (i, a) => `<ellipse cx="0" cy="${-L.d}" rx="${L.rx}" ry="${L.ry}" transform="rotate(${f2(a + L.o)})" fill="url(#${L.g})" stroke="#CF7A5D" stroke-width=".9" stroke-opacity=".55"/>`)).join('')}
+      <circle r="9" fill="#D9765A"/>
+      <path d="M-1 -3C5 -7 9 2 3 6C-5 10 -11 1 -6 -6C0 -13 12 -10 13 0" fill="none" stroke="#B9614A" stroke-width="1.6" stroke-linecap="round"/></g>`,
+
+    lily: `<g transform="translate(100 104)">
+      ${ring(3, (i, a) => `<g transform="rotate(${a + 60})"><path d="M0 0C17 -18 24 -58 0 -94C-24 -58 -17 -18 0 0Z" fill="url(#g-lily)" stroke="#D9DEC6" stroke-width=".9"/><path d="M0 -6V-84" stroke="#DCE3C8" stroke-width="1.3"/></g>`)}
+      ${ring(3, (i, a) => `<g transform="rotate(${a})"><path d="M0 0C19 -18 26 -56 0 -88C-26 -56 -19 -18 0 0Z" fill="url(#g-lily)" stroke="#D3D9BE" stroke-width=".9"/><path d="M0 -6V-80" stroke="#D7DFC2" stroke-width="1.3"/>
+        ${[[-5, -20], [5, -24], [-3, -30], [4, -34], [0, -16], [-6, -36]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#D98C98" fill-opacity=".6"/>`).join('')}</g>`)}
+      <circle r="11" fill="#C9DDA8" fill-opacity=".8"/>
+      ${ring(6, (i, a) => `<g transform="rotate(${a + 15})"><path d="M0 0Q4 -22 0 -42" fill="none" stroke="#B4C78A" stroke-width="1.3"/><ellipse cx="0" cy="-44" rx="2.6" ry="6" fill="#B0602C"/></g>`)}
+      <path d="M0 0Q-3 -26 2 -50" fill="none" stroke="#9DB36A" stroke-width="2"/><circle cx="2" cy="-51" r="3.2" fill="#9DB36A"/></g>`,
+
+    daffodil: `<g transform="translate(100 100)">
+      ${ring(6, (i, a) => `<g transform="rotate(${a + 30})"><path d="M0 0C21 -16 28 -54 0 -86C-28 -54 -21 -16 0 0Z" fill="url(#g-daf)" stroke="#E2D6B6" stroke-width=".9"/><path d="M0 -30V-78" stroke="#EDE4CB" stroke-width="1"/></g>`)}
+      <path d="${corona}" fill="url(#g-cor)" stroke="#DE9819" stroke-width="1.2"/>
+      <circle r="17" fill="#E39A14" fill-opacity=".55"/><circle r="8" fill="#B86E0A"/>
+      ${ring(6, (i, a) => `<circle cx="0" cy="-5" r="1.8" fill="#FFE28A" transform="rotate(${a})"/>`)}</g>`,
+
+    peony: `<g transform="translate(100 102)">
+      ${[{ n: 9, d: 24, w: 30, h: 58, o: 0, g: 'g-peo' }, { n: 8, d: 16, w: 27, h: 48, o: 20, g: 'g-peo' }, { n: 7, d: 9, w: 22, h: 38, o: 8, g: 'g-peo' }, { n: 6, d: 4, w: 17, h: 28, o: 32, g: 'g-peo-in' }, { n: 5, d: 0, w: 12, h: 18, o: 12, g: 'g-peo-in' }]
+        .map(L => ring(L.n, (i, a) => `<path d="${ruffle(L.w, L.h)}" transform="rotate(${f2(a + L.o)}) translate(0 ${-L.d})" fill="url(#${L.g})" stroke="#3F2482" stroke-width=".8" stroke-opacity=".4"/>`)).join('')}
+      <circle r="5" fill="#3A1F78"/></g>`
+  };
+
+  /* --- bouquet ------------------------------------------------------------ */
+  const LAY = {   // [x, y, rotation, size] per slot in a 600×720 canvas; vase mouth at y≈503
+    1: [[300, 330, 0, 252]],
+    2: [[238, 346, -12, 222], [366, 316, 10, 222]],
+    3: [[300, 268, 0, 212], [204, 366, -14, 206], [398, 356, 13, 206]],
+    4: [[250, 272, -9, 202], [358, 280, 9, 202], [190, 386, -16, 194], [412, 378, 15, 194]],
+    5: [[300, 236, 0, 198], [196, 318, -14, 192], [404, 308, 13, 192], [244, 410, -8, 186], [360, 404, 9, 186]]
+  };
+  const BASE_Y = 560;
+  const qpt = (p0, c, p1, t) => [(1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * c[0] + t * t * p1[0], (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * c[1] + t * t * p1[1]];
+  const qang = (p0, c, p1, t) => { const dx = 2 * (1 - t) * (c[0] - p0[0]) + 2 * t * (p1[0] - c[0]), dy = 2 * (1 - t) * (c[1] - p0[1]) + 2 * t * (p1[1] - c[1]); return Math.atan2(dy, dx) * 180 / Math.PI; };
+  const leafD = 'M0 0C12 -11 32 -13 48 0C32 10 12 10 0 0Z';
+  const leaf = (x, y, ang, k, s = 1) => `<g transform="translate(${f2(x)} ${f2(y)}) rotate(${f2(ang)}) scale(${s})"><g class="lf" data-k="${k}"><path d="${leafD}" fill="url(#g-leaf)"/><path d="M3 0H42" stroke="#4F6B3B" stroke-width=".8" stroke-opacity=".6"/></g></g>`;
+
+  let bqN = 0;   // each bouquet gets its own clip id (two can be on the page at once)
+  function bouquet(ids) {
+    const cid = 'vclip' + (++bqN);
+    const n = Math.max(1, Math.min(5, ids.length)), slots = LAY[n];
+    const items = ids.slice(0, n).map((id, k) => ({ id, k, x: slots[k][0], y: slots[k][1], r: slots[k][2], s: slots[k][3] }));
+    const minX = Math.min(...items.map(it => it.x - it.s * .45)), maxX = Math.max(...items.map(it => it.x + it.s * .45));
+    const minY = Math.min(...items.map(it => it.y - it.s * .45));
+    let stems = '', leaves = '', blooms = '', fill = '', euca = '';
+    items.forEach(it => {
+      const p0 = [300 + (it.x - 300) * .2, BASE_Y], p1 = [it.x, it.y + it.s * .1], c = [300 + (it.x - 300) * .8, (it.y + BASE_Y) / 2 + 12];
+      stems += `<path class="stem" data-k="${it.k}" pathLength="1" d="M${f2(p0[0])} ${p0[1]}Q${f2(c[0])} ${f2(c[1])} ${f2(p1[0])} ${f2(p1[1])}" fill="none" stroke="#67864F" stroke-width="4.2" stroke-linecap="round"/>`;
+      const t = .62, [lx, ly] = qpt(p0, c, p1, t), ang = qang(p0, c, p1, t), side = it.k % 2 ? 1 : -1;
+      leaves += leaf(lx, ly, ang + 180 + side * 52, it.k, .95);
+      if (n <= 3) { const [mx, my] = qpt(p0, c, p1, .4); leaves += leaf(mx, my, qang(p0, c, p1, .4) + 180 - side * 58, it.k, .8); }
+      blooms += `<g transform="translate(${it.x} ${it.y}) rotate(${it.r})"><g class="sway" style="animation-delay:${f2(-it.k * 1.7)}s"><g class="bloom" data-k="${it.k}"><use href="#fl-${it.id}" x="${-it.s / 2}" y="${-it.s / 2}" width="${it.s}" height="${it.s}"/></g></g></g>`;
+    });
+    /* fillers: baby's breath to the sides and top, eucalyptus drooping over the rim */
+    const sprigs = [[minX - 26, (minY + 300) / 2 + 30], [maxX + 24, (minY + 300) / 2 + 10], [300 + (n % 2 ? 46 : -40), minY - 18]];
+    sprigs.forEach(([ex, ey], j) => {
+      const p0 = [300 + (ex - 300) * .15, BASE_Y], c = [300 + (ex - 300) * .9, (ey + BASE_Y) / 2];
+      fill += `<path class="fstem" pathLength="1" d="M${f2(p0[0])} ${p0[1]}Q${f2(c[0])} ${f2(c[1])} ${f2(ex)} ${f2(ey)}" fill="none" stroke="#7F9A6C" stroke-width="1.6" stroke-linecap="round"/>`;
+      for (let b = 0; b < 9; b++) {
+        const a = b * 2.39996 + j, r = 6 + (b % 4) * 6, x = ex + Math.cos(a) * r, y = ey + Math.sin(a) * r * .8;
+        fill += `<g class="bb"><path d="M${f2(ex)} ${f2(ey)}L${f2(x)} ${f2(y)}" stroke="#8DA67A" stroke-width=".8"/><circle cx="${f2(x)}" cy="${f2(y)}" r="${b % 3 ? 3.4 : 4.4}" fill="#FBF7EC"/><circle cx="${f2(x)}" cy="${f2(y)}" r="1.1" fill="#D8BD85"/></g>`;
+      }
+    });
+    [[-1, 150, 560], [1, 452, 548]].forEach(([dir, ex, ey]) => {
+      const p0 = [300 + dir * 18, 512], c = [300 + dir * 120, 470], p1 = [ex, ey];
+      euca += `<path class="fstem" pathLength="1" d="M${p0[0]} ${p0[1]}Q${c[0]} ${c[1]} ${ex} ${ey}" fill="none" stroke="#7E9A88" stroke-width="2" stroke-linecap="round"/>`;
+      for (let b = 1; b <= 6; b++) {
+        const [x, y] = qpt(p0, c, p1, b / 6.6);
+        euca += `<g class="bb"><ellipse cx="${f2(x + (b % 2 ? 6 : -6) * dir)}" cy="${f2(y + (b % 2 ? -5 : 6))}" rx="${10 - b * .7}" ry="${9 - b * .6}" fill="${b % 2 ? '#9CB5A3' : '#B4C9B7'}" stroke="#7E9A88" stroke-width=".7"/></g>`;
+      }
+    });
+    const vase = `<g class="vase">
+      <ellipse cx="300" cy="708" rx="150" ry="16" fill="url(#g-shadow)"/>
+      <path d="M256 506C256 530 244 542 224 558C190 586 182 642 204 678C216 698 242 706 300 706C358 706 384 698 396 678C418 642 410 586 376 558C356 542 344 530 344 506Z" fill="url(#g-vase)"/>
+      <clipPath id="${cid}"><path d="M256 506C256 530 244 542 224 558C190 586 182 642 204 678C216 698 242 706 300 706C358 706 384 698 396 678C418 642 410 586 376 558C356 542 344 530 344 506Z"/></clipPath>
+      <g clip-path="url(#${cid})"><rect x="170" y="604" width="260" height="11" fill="url(#g-gold)"/><rect x="170" y="621" width="260" height="2.2" fill="url(#g-gold)" opacity=".75"/>
+        <path d="M232 572C214 600 210 642 226 676" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-opacity=".35"/></g>
+      <path d="M250 503A50 9 0 0 0 350 503" fill="none" stroke="#E9E1D1" stroke-width="7"/>
+      <path d="M250 503A50 9 0 0 0 350 503" fill="none" stroke="url(#g-gold)" stroke-width="1.6"/></g>`;
+    const mouth = `<ellipse class="vase" cx="300" cy="503" rx="50" ry="9" fill="#2B2620"/><path class="vase" d="M250 503A50 9 0 0 1 350 503" fill="none" stroke="#E2D9C6" stroke-width="5"/>`;
+    return `<svg viewBox="0 70 600 650" aria-hidden="true">${mouth}<g class="fill">${fill}</g>${stems}${leaves}${vase}<g class="fill">${euca}</g>${blooms}</svg>`;
+  }
+
+  return {
+    mount() {
+      if (document.getElementById('flora-defs')) return;
+      const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      s.id = 'flora-defs'; s.setAttribute('width', '0'); s.setAttribute('height', '0'); s.setAttribute('aria-hidden', 'true');
+      s.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+      s.innerHTML = `<defs>${DEFS}</defs>` + Object.entries(SYM).map(([id, body]) => `<symbol id="fl-${id}" viewBox="0 0 200 200" overflow="visible">${body}</symbol>`).join('');
+      document.body.prepend(s);
+    },
+    bouquet
+  };
+})();
+
+/* =========================================================================
+   Animated Botanical Ornament — one reusable system for every small sprig
+   variants: mini (one flower), horizontal (eyebrow line), extended (wide
+   separator sprig) and vertical (upright stem with fine roots)
+   parts are separate groups so each can move on its own:
+   stem .bo-st · branches .bo-br · roots .bo-rt · leaves .bo-lf · buds .bo-bd
+   petals .bo-pt · flower centre .bo-ct · soft glow .bo-gw · details .bo-dt
+   ========================================================================= */
+const Botan = (() => {
+  let uid = 0, seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const R = n => Math.round(n * 100) / 100;
+  const P = (x, y) => `${R(x)} ${R(y)}`;
+  const rad = a => a * Math.PI / 180;
+
+  /* smooth stem through points (Catmull–Rom → cubic Béziers), measurable by length */
+  function spline(pts) {
+    const segs = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2, k = 1 / 6;
+      segs.push([p1, [p1[0] + (p2[0] - p0[0]) * k, p1[1] + (p2[1] - p0[1]) * k], [p2[0] - (p3[0] - p1[0]) * k, p2[1] - (p3[1] - p1[1]) * k], p2]);
+    }
+    const d = 'M' + P(...pts[0]) + segs.map(([, a, b, e]) => `C${P(...a)} ${P(...b)} ${P(...e)}`).join('');
+    const bez = (s, t) => { const u = 1 - t; return [0, 1].map(j => u * u * u * s[0][j] + 3 * u * u * t * s[1][j] + 3 * u * t * t * s[2][j] + t * t * t * s[3][j]); };
+    const smp = [[pts[0][0], pts[0][1], 0]]; let len = 0;
+    segs.forEach(s => { for (let i = 1; i <= 24; i++) { const q = bez(s, i / 24), p = smp[smp.length - 1]; len += Math.hypot(q[0] - p[0], q[1] - p[1]); smp.push([q[0], q[1], len]); } });
+    function at(f) {
+      const L = Math.max(0, Math.min(1, f)) * len; let i = 1;
+      while (i < smp.length - 1 && smp[i][2] < L) i++;
+      const a = smp[i - 1], b = smp[i], t = (L - a[2]) / ((b[2] - a[2]) || 1);
+      return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, ang: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI };
+    }
+    return { d, at, len };
+  }
+
+  /* gentle, never-identical sway: each part gets its own amplitude, period and phase */
+  const sway = amp => {
+    const a = amp * (.75 + rnd() * .5);
+    return `--a1:${R(a)}deg;--a2:${R(-a * (.45 + rnd() * .3))}deg;--a3:${R(a * (.55 + rnd() * .3))}deg;animation-duration:${R(4.8 + rnd() * 3.2)}s;animation-delay:${R(-rnd() * 6)}s`;
+  };
+
+  /* ---- plant parts, each drawn in its own local space ---- */
+  // leaf: base at 0,0, pointing along +x; a slight curve, midrib and fine side veins
+  function leafD(L, W) {
+    const b = W * .24, k = Math.min(1.6, L * .14);   // k: petiole
+    const body = `M${k} 0C${P(k + L * .16, -W * 1.02)} ${P(k + L * .58, -W * 1.1 - b)} ${P(k + L, -b * 1.7)}C${P(k + L * .7, W * .5 - b)} ${P(k + L * .3, W * 1.02)} ${k} 0Z`;
+    const yAt = u => -b * 1.7 * u * u;
+    let v = `M0 0L${P(k + L * .08, 0)}Q${P(k + L * .55, -b * .62)} ${P(k + L * .9, -b * 1.4)}`;
+    [.26, .48, .68].forEach(u => { const x = k + L * u, y = yAt(u); v += `M${P(x, y)}q${P(L * .06, -W * .3)} ${P(L * .14, -W * .56 * (1 - u * .45))}M${P(x + L * .05, y)}q${P(L * .06, W * .26)} ${P(L * .13, W * .5 * (1 - u * .45))}`; });
+    return { body, v };
+  }
+  // bud: base at 0,0, pointing up (−y), sepals hugging a closed teardrop
+  const BUD = {
+    body: 'M0 -1.2C-2.5 -2.6 -2.7 -6.4 0 -8.6C2.7 -6.4 2.5 -2.6 0 -1.2Z',
+    crease: 'M0 -2.4Q-.5 -5.4 0 -7.6',
+    sepal: 'M0 0C-1.9 -.7 -2.9 -2.5 -2.5 -4.6C-1.5 -3.6 -.7 -2.4 0 -1.2C.7 -2.4 1.5 -3.6 2.5 -4.6C2.9 -2.5 1.9 -.7 0 0Z'
+  };
+  /* flowers seen from above, centre at 0,0, a petal pointing up (−y) */
+  const KINDS = {
+    daisy: { name: 'Daisy', n: 13, r: 9.6, jitter: 6,
+      petal: (R_, i) => { const L = R_ * (.9 + (i % 3) * .05), w = 1.55; return { d: `M0 -2.1C${P(-w, -2.1 - L * .26)} ${P(-w * .92, -L * .86)} 0 ${-L}C${P(w * .92, -L * .86)} ${P(w, -2.1 - L * .26)} 0 -2.1Z`, c: `M0 -3.4L0 ${R(-L + 1.6)}` }; },
+      centre: () => `<circle class="bo-cc" r="2.55"/>${[[0, 0], [-.9, -.7], [.9, -.6], [-.6, .9], [.8, .8]].map(([x, y]) => `<circle class="bo-cd" cx="${x}" cy="${y}" r=".42"/>`).join('')}` },
+    cosmos: { name: 'Cosmos', n: 8, r: 9.4, jitter: 7,
+      petal: (R_, i) => { const L = R_ * (.94 + (i % 2) * .06), w = 3.5; return { d: `M0 -1.8C${P(-w * .5, -L * .34)} ${P(-w, -L * .68)} ${P(-w * .9, -L * .94)}L${P(-w * .46, -L * .86)}L0 ${-L}L${P(w * .46, -L * .86)}L${P(w * .9, -L * .94)}C${P(w, -L * .68)} ${P(w * .5, -L * .34)} 0 -1.8Z`, c: `M-.7 -3.2L${P(-1.3, -L * .8)}M.7 -3.2L${P(1.3, -L * .8)}` }; },
+      centre: () => `<circle class="bo-cc" r="2.2"/>${[...Array(9)].map((_, k) => { const a = rad(k * 40); return `<circle class="bo-cd" cx="${R(Math.sin(a) * 2.75)}" cy="${R(-Math.cos(a) * 2.75)}" r=".5"/>`; }).join('')}` },
+    blossom: { name: 'Cherry blossom', n: 5, r: 8.8, jitter: 5,
+      petal: (R_) => { const L = R_, w = 4.1; return { d: `M0 -1.3C${P(-w * 1.05, -L * .3)} ${P(-w * 1.1, -L * .84)} ${P(-w * .4, -L * .98)}Q${P(-w * .1, -L * 1.02)} 0 ${R(-L * .87)}Q${P(w * .1, -L * 1.02)} ${P(w * .4, -L * .98)}C${P(w * 1.1, -L * .84)} ${P(w * 1.05, -L * .3)} 0 -1.3Z`, c: `M0 -2.6Q-.4 ${R(-L * .5)} 0 ${R(-L * .74)}` }; },
+      centre: () => [...Array(8)].map((_, k) => { const a = rad(k * 45 + 22), l = 3.6 + (k % 2) * .8; return `<path class="bo-sm" d="M0 0L${P(Math.sin(a) * l, -Math.cos(a) * l)}"/><circle class="bo-cd" cx="${R(Math.sin(a) * l)}" cy="${R(-Math.cos(a) * l)}" r=".55"/>`; }).join('') + '<circle class="bo-cc" r="1.15"/>' },
+    wild: { name: 'Wildflower', n: 5, r: 8.2, jitter: 9,
+      petal: (R_, i) => { const L = R_ * (.92 + (i % 2) * .08), w = 3.7; return { d: `M0 -1.2C${P(-w, -L * .22)} ${P(-w * 1.08, -L * .96)} 0 ${-L}C${P(w * 1.08, -L * .96)} ${P(w, -L * .22)} 0 -1.2Z`, c: `M0 -2.4L0 ${R(-L * .78)}M-1.3 -3L${P(-2, -L * .66)}M1.3 -3L${P(2, -L * .66)}` }; },
+      centre: () => `<circle class="bo-cc" r="1.9"/>${[...Array(7)].map((_, k) => { const a = rad(k * 51.4); return `<circle class="bo-cd" cx="${R(Math.sin(a) * 2.6)}" cy="${R(-Math.cos(a) * 2.6)}" r=".45"/>`; }).join('')}` }
+  };
+
+  /* ---- builders (each pushes markup; t = when it starts, 0…1 of the growth timeline) ---- */
+  function leaf(x, y, ang, L, W, t, side) {
+    const l = leafD(L, W);
+    return `<g transform="translate(${P(x, y)}) rotate(${R(ang)})"><g class="bo-lf" data-t="${R(t)}" data-rot="${R(-side * 30)}"><g class="bo-sw" style="${sway(3.2)}"><path class="bo-lb" d="${l.body}"/><path class="bo-lv" d="${l.v}"/></g></g></g>`;
+  }
+  function bud(x, y, ang, s, t, id) {
+    return `<g transform="translate(${P(x, y)}) rotate(${R(ang + 90)}) scale(${s})"><g class="bo-bd" data-t="${R(t)}" data-rot="-14"><g class="bo-sw" style="${sway(4)}"><path class="bo-bb" fill="url(#bob${id})" d="${BUD.body}"/><path class="bo-pc" d="${BUD.crease}"/><path class="bo-bs" d="${BUD.sepal}"/></g></g></g>`;
+  }
+  function flower(kind, x, y, s, rot, t, glow, id) {
+    const F = KINDS[kind] || KINDS.daisy, step = 360 / F.n;
+    const order = [...Array(F.n).keys()].sort((a, b) => ((a * 7) % F.n) - ((b * 7) % F.n));
+    const petals = [...Array(F.n)].map((_, i) => {
+      const p = F.petal(F.r, i), a = i * step + (rnd() - .5) * F.jitter;
+      return `<g transform="rotate(${R(a)})"><g class="bo-pt" data-t="${R(t + order.indexOf(i) * .028)}"><path class="bo-pb" fill="url(#bop${id})" d="${p.d}"/><path class="bo-pc" d="${p.c}"/></g></g>`;
+    }).join('');
+    const g = glow ? `<g class="bo-gw" data-t="${R(t + .04)}"><circle class="bo-gl" r="${R(F.r * 1.45)}" fill="url(#bog${id})"/></g>` : '';
+    return `<g transform="translate(${P(x, y)}) rotate(${R(rot)}) scale(${s})"><g class="bo-fh" style="${sway(2.4)}">${g}${petals}<g class="bo-ct" data-t="${R(t + F.n * .028 + .05)}">${F.centre()}</g></g></g>`;
+  }
+  /* a branch leaves the stem at fraction s and runs through relative points */
+  function branch(stem, s, rel, tStem, dur) {
+    const o = stem.at(s), pts = [[o.x, o.y], ...rel.map(([dx, dy]) => [o.x + dx, o.y + dy])], b = spline(pts);
+    return { b, t: tStem(s), dur, svg: `<path class="bo-br" pathLength="1" data-t="${R(tStem(s))}" data-l="${R(dur)}" d="${b.d}"/>` };
+  }
+
+  /* ---- compositions ----
+     each: viewBox, stem points (base → flower), leaves on the stem [s, side, L, W],
+     branches [s, relative points, tip: 'bud' | 'leaf' | 'flower', leaves on the branch],
+     flower position and size, optional roots and details */
+  const PLAN = {
+    // one flower, a short curving stem and two leaves — for labels on small screens
+    mini: { vb: [54, 42], T: 2000, stemDur: .5,
+      stem: [[53, 32], [45, 32.6], [37, 30], [29.6, 25.2], [23, 20.8]],
+      leaves: [[.18, -1, 10.4, 3.5, 40], [.4, 1, 9.4, 3.2, 44], [.68, -1, 6.4, 2.3, 50]],
+      calyx: [[1, 3.6, 1.4, 62], [-1, 3.4, 1.3, 70]],
+      flower: [16.4, 16.6, 1.05, -8] },
+    // the eyebrow line: stem grows out of the words, two side branches, a bud, one flower in bloom
+    horizontal: { vb: [132, 42], T: 2400, stemDur: .56,
+      stem: [[131, 25.4], [115, 26.8], [98, 23.4], [80, 21.4], [62, 24.6], [46, 24.8], [33.4, 22], [26, 20.2]],
+      leaves: [[.1, -1, 11.6, 3.8, 38], [.47, -1, 9.4, 3.1, 44], [.66, 1, 8.6, 2.9, 40], [.82, -1, 6.4, 2.2, 48]],
+      pairs: [[.2, 10.4, 3.4, 42]],
+      branches: [[.34, [[-5.4, -3.4], [-10.4, -8], [-13.2, -13.4]], 'bud', [[.46, -1, 5.6, 2, 56]]],
+                 [.56, [[-4.4, 3.6], [-8.8, 8.4]], 'leaf', []]],
+      calyx: [[1, 4, 1.5, 58], [-1, 3.8, 1.4, 66]],
+      flower: [16.6, 18.4, 1.2, -6] },
+    // the wide separator sprig: more branches, buds and a second small flower
+    extended: { vb: [150, 40], T: 2600, stemDur: .56,
+      stem: [[149, 20], [128, 18.8], [107, 21.4], [86, 19.2], [65, 18], [45, 20.6], [30, 19.4]],
+      leaves: [[.06, -1, 10.4, 3.4, 40], [.34, -1, 9, 3, 42], [.5, 1, 8.2, 2.7, 44], [.72, -1, 7.4, 2.5, 46], [.86, 1, 6, 2.1, 44]],
+      pairs: [[.15, 9.6, 3.2, 44]], calyx: [[1, 3.6, 1.3, 60], [-1, 3.4, 1.2, 68]],
+      branches: [[.24, [[-6, -4.4], [-12.6, -8.6]], 'flower', [[.45, 1, 4.8, 1.7, 60]]],
+                 [.42, [[-5, 4], [-10.6, 7.4]], 'bud', []],
+                 [.62, [[-4.4, -4], [-9.4, -6.6]], 'leaf', []]],
+      flower: [22.4, 18.6, .9, -10], details: [[35, 10.6, .55], [38.4, 29.2, .45]] },
+    // upright: fine roots below, the stem rises with alternating leaves to a flower
+    vertical: { vb: [40, 132], T: 2800, stemDur: .58,
+      roots: [[[20, 118], [17.6, 123], [13.4, 127.4]], [[20, 118], [21.4, 124.6], [20.6, 130.4]], [[20, 118], [23.6, 122.4], [28.4, 125.4]], [[17.6, 123], [19, 126.4]]],
+      stem: [[20, 118], [22.4, 98], [18.6, 78], [21.6, 58], [19, 38], [20, 24]],
+      leaves: [[.07, 1, 12.4, 4, 46], [.18, -1, 12, 3.9, 46], [.34, 1, 10.6, 3.5, 42], [.5, -1, 9.8, 3.2, 46], [.66, 1, 8.8, 2.9, 44], [.81, -1, 7, 2.4, 42]],
+      calyx: [[1, 4, 1.5, 60], [-1, 3.8, 1.4, 64]],
+      branches: [[.4, [[-4.6, -5], [-8.6, -12]], 'bud', []],
+                 [.56, [[4.2, -4.4], [8.4, -10.2]], 'leaf', []]],
+      flower: [20, 14.6, 1.04, 0] }
+  };
+
+  function svg(variant, kind, opts = {}) {
+    const C = PLAN[variant], id = ++uid, [W, H] = C.vb;
+    const stem = spline(C.stem), tStem = s => s * C.stemDur;
+    let out = '';
+    if (C.roots) out += C.roots.map(r => `<path class="bo-rt" pathLength="1" data-t="0" data-l=".3" d="${spline(r).d}"/>`).join('');
+    const part = (a, b2) => 'M' + [...Array(25)].map((_, k) => { const q = stem.at(a + (b2 - a) * k / 24); return P(q.x, q.y); }).join('L');
+    out += `<path class="bo-st bo-t2" pathLength="1" data-t="0" data-l="${R(C.stemDur * .3)}" d="${part(0, .3)}"/><path class="bo-st bo-t1" pathLength="1" data-t="0" data-l="${R(C.stemDur * .62)}" d="${part(0, .62)}"/>`;
+    out += `<path class="bo-st" pathLength="1" data-t="0" data-l="${C.stemDur}" d="${stem.d}"/>`;
+    let parts = '';
+    (C.branches || []).forEach(([s, rel, tip, bl]) => {
+      const br = branch(stem, s, rel, tStem, .26);
+      out += br.svg;
+      const end = br.b.at(1), tEnd = br.t + br.dur * .92;
+      if (tip === 'bud') parts += bud(end.x, end.y, end.ang, .86, tEnd, id);
+      if (tip === 'leaf') parts += leaf(end.x, end.y, end.ang, 6.4, 2.2, tEnd - .04, 1);
+      if (tip === 'flower') parts += flower(kind, end.x, end.y, .46, rnd() * 40, tEnd, false, id);
+      bl.forEach(([u, side, L, Wd, th]) => { const p = br.b.at(u); parts += leaf(p.x, p.y, p.ang + side * th, L, Wd, br.t + u * br.dur, side); });
+    });
+    C.leaves.forEach(([s, side, L, Wd, th]) => { const p = stem.at(s); parts += leaf(p.x, p.y, p.ang + side * th, L, Wd, tStem(s) + .02, side); });
+    (C.details || []).forEach(([x, y, r], i) => { parts += `<circle class="bo-dt" data-t="${R(.78 + i * .05)}" cx="${x}" cy="${y}" r="${r}"/>`; });
+    const [fx, fy, fs, fr] = C.flower, tip = stem.at(1);
+    (C.calyx || []).forEach(([side, L, Wd, th]) => { parts += leaf(tip.x, tip.y, tip.ang + side * th, L, Wd, C.stemDur * .8, side); });
+    (C.pairs || []).forEach(([s, L, Wd, th]) => { const q = stem.at(s); parts += leaf(q.x, q.y, q.ang + th, L, Wd, tStem(s) + .03, 1) + leaf(q.x, q.y, q.ang - th * 1.1, L * .9, Wd * .92, tStem(s) + .06, -1); });
+    parts += flower(kind, fx, fy, fs, fr, C.stemDur * .92, true, id);
+    const bx = C.stem[0][0], by = C.stem[0][1];
+    return `<svg class="bo bo-${variant[0]}${opts.mirror ? ' mirror' : ''}" viewBox="0 0 ${W} ${H}" data-dur="${C.T}" aria-hidden="true" focusable="false">` +
+      `<defs><radialGradient id="bop${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="10"><stop offset=".08" style="stop-color:var(--bo-p0)"/><stop offset=".42" style="stop-color:var(--bo-p1)"/><stop offset="1" style="stop-color:var(--bo-p2)"/></radialGradient>` +
+      `<linearGradient id="bob${id}" x1="0" y1="1" x2="0" y2="0"><stop offset=".1" style="stop-color:var(--bo-p0)"/><stop offset=".7" style="stop-color:var(--bo-p1)"/><stop offset="1" style="stop-color:var(--bo-p2)"/></linearGradient>` +
+      `<radialGradient id="bog${id}"><stop offset="0" stop-color="var(--bo-gl)" stop-opacity=".55"/><stop offset=".55" stop-color="var(--bo-gl)" stop-opacity=".16"/><stop offset="1" stop-color="var(--bo-gl)" stop-opacity="0"/></radialGradient></defs>` +
+      `<g class="bo-sp" style="transform-origin:${bx}px ${by}px;${sway(.7)}">${out}${parts}</g></svg>`;
+  }
+
+  /* growth: stem draws first, branches follow when the stem reaches them, leaves unfold
+     one by one, the bud swells, then the petals open around a centre that appears last */
+  function grow(el, t0) {
+    const out = [], T = +el.dataset.dur || 2400, A = (n, k, o) => out.push(anim(n, k, Object.assign({ easing: EASE.out, fill: 'both' }, o)));
+    if (RM) { A(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: t0 }); return out; }
+    const at = n => t0 + (+n.dataset.t || 0) * T;
+    $$('.bo-st,.bo-br,.bo-rt', el).forEach(p => A(p, [{ strokeDashoffset: 1.01 }, { strokeDashoffset: 0 }], { duration: (+p.dataset.l || .3) * T, delay: at(p), easing: 'cubic-bezier(.33,.12,.3,1)' }));
+    $$('.bo-lf,.bo-bd', el).forEach(g => A(g, [{ opacity: 0, transform: `rotate(${g.dataset.rot}deg) scale(.06)` }, { opacity: 1, transform: `rotate(${-g.dataset.rot * .12}deg) scale(1.05)`, offset: .66 }, { opacity: 1, transform: 'none' }], { duration: 820, delay: at(g) }));
+    $$('.bo-pt', el).forEach(g => A(g, [{ opacity: 0, transform: 'rotate(-34deg) scale(.1)' }, { opacity: 1, transform: 'rotate(3deg) scale(1.05)', offset: .7 }, { opacity: 1, transform: 'none' }], { duration: 980, delay: at(g) }));
+    $$('.bo-ct', el).forEach(g => A(g, [{ opacity: 0, transform: 'scale(0)' }, { opacity: 1, transform: 'scale(1.16)', offset: .6 }, { opacity: 1, transform: 'none' }], { duration: 640, delay: at(g) }));
+    $$('.bo-gw', el).forEach(g => A(g, [{ opacity: 0 }, { opacity: 1 }], { duration: 1600, delay: at(g), easing: 'ease-in-out' }));
+    $$('.bo-dt', el).forEach(c => A(c, [{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: at(c) }));
+    return out;
+  }
+  return { KINDS, PLAN, svg, grow };
+})();
+
+/* which flower grows on which page — daisy, cosmos, wildflower and cherry blossom only
+   (cheerful, new-beginning flowers; nothing that reads as romantic) */
+const BLOOMS = ['daisy', 'wild', 'cosmos', 'blossom'];
+function plantOrnaments(els) {
+  els.forEach((el, i) => {
+    $$('.eyebrow', el).forEach(eb => {
+      const kind = eb.dataset.bloom || (CH[i] && CH[i].bloom) || BLOOMS[i % BLOOMS.length];
+      eb.classList.add('has-bo');
+      eb.insertAdjacentHTML('afterbegin', Botan.svg('horizontal', kind) + Botan.svg('mini', kind));
+      if (eb.closest('.ch-close')) eb.insertAdjacentHTML('beforeend', Botan.svg('horizontal', kind, { mirror: true }) + Botan.svg('mini', kind, { mirror: true }));
+    });
+    $$('.gc-div', el).forEach(dv => {
+      const kind = dv.dataset.bloom || (CH[i] && CH[i].bloom) || 'blossom';
+      dv.classList.add('has-bo');
+      dv.insertAdjacentHTML('afterbegin', Botan.svg('extended', kind));
+      dv.insertAdjacentHTML('beforeend', Botan.svg('extended', kind, { mirror: true }));
+    });
+  });
+}
+function growOrnaments(scope, base) {
+  const out = [];
+  $$('.bo', scope).forEach(svg => {
+    const host = svg.closest('[data-r]');
+    const t0 = (base != null ? base : host ? (+host.dataset.d || 0) * (RM ? .3 : 1) : 0) + (RM ? 0 : 140);
+    out.push(...Botan.grow(svg, t0));
+  });
+  return out;
+}
+try { window.BotanicalOrnament = { svg: Botan.svg, grow: Botan.grow, flowers: Object.keys(Botan.KINDS), variants: Object.keys(Botan.PLAN) }; } catch (e) {}
+
+/* split text nodes into per-letter spans, keeping inline markup such as <em> */
+function splitDeep(el) {
+  const chars = [];
+  const walk = node => [...node.childNodes].forEach(ch => {
+    if (ch.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      for (const c of ch.textContent) {
+        if (/\s/.test(c)) { frag.appendChild(document.createTextNode(c)); continue; }
+        const sp = document.createElement('span'); sp.className = 'tc'; sp.textContent = c; frag.appendChild(sp); chars.push(sp);
+      }
+      node.replaceChild(frag, ch);
+    } else if (ch.nodeType === 1) walk(ch);
+  });
+  walk(el);
+  return chars;
+}
+
+/* =========================================================================
+   7a. Prologue — choose up to five flowers, then watch them arranged in a vase
+   ========================================================================= */
+const MAXF = 5, FKEY = 'journey-gift:flowers', WORDS = ['', 'one', 'two', 'three', 'four', 'five'];
+const flower = id => FLOWERS.find(f => f.id === id);
+const Prologue = {
+  title: 'Choose your flowers', roman: '', scene: 'still', prologue: true, section: 'ch-flowers', bloom: 'daisy',
+  sel: [], anims: [], timers: [], step: 'a', busy: false, arranged: false,
+
+  init(el) {
+    Flora.mount();
+    this.el = el; this.A = $('.pro-a', el); this.B = $('.pro-b', el);
+    this.grid = $('.flora-grid', el); this.count = $('#fl-count'); this.note = $('#fl-note'); this.btn = $('#arrange');
+    this.grid.innerHTML = FLOWERS.map(f => `<li><button type="button" class="fl" data-id="${f.id}" aria-pressed="false">
+      <span class="fl-stage" aria-hidden="true">
+        <svg class="fl-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48.5" pathLength="1"/></svg>
+        <svg class="flower" viewBox="0 0 200 200"><use href="#fl-${f.id}"/></svg>
+        <span class="fl-badge"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
+      </span>
+      <span class="fl-name">${f.name}</span><span class="fl-mean">${f.mean}</span></button></li>`).join('');
+    this.btns = $$('.fl', this.grid);
+    this.tw = splitDeep($('.tw', el));
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(FKEY) || '[]');
+      if (Array.isArray(saved)) this.sel = saved.filter(id => flower(id)).slice(0, MAXF);
+    } catch (e) { /* storage unavailable */ }
+    this.grid.addEventListener('click', e => { const b = e.target.closest('.fl'); if (b) this.toggle(b.dataset.id); });
+    this.btn.addEventListener('click', () => this.arrange());
+    $('#begin').addEventListener('click', () => Director.goTo(1));
+    $('#rechoose').addEventListener('click', () => this.rechoose());
+    this.paint();
+  },
+  save() { try { sessionStorage.setItem(FKEY, JSON.stringify(this.sel)); } catch (e) { /* ignore */ } },
+
+  toggle(id) {
+    if (this.busy || this.step !== 'a') return;
+    Sound.resumeIfPreferred();
+    const k = this.sel.indexOf(id);
+    if (k >= 0) this.sel.splice(k, 1);
+    else if (this.sel.length < MAXF) { this.sel.push(id); Sound.pluck(FLOWERS.findIndex(f => f.id === id)); }
+    else { this.full(); return; }
+    this.save(); this.paint();
+  },
+  paint() {
+    const n = this.sel.length, full = n >= MAXF;
+    this.btns.forEach(b => {
+      const on = this.sel.includes(b.dataset.id);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.classList.toggle('dim', full && !on);
+      if (full && !on) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+    });
+    this.count.innerHTML = `<b>${n}</b> / ${MAXF} selected`;
+    this.btn.disabled = !n;
+    this.note.textContent = full ? 'Five chosen — tap one again to swap it.' : '';
+  },
+  full() {
+    anim(this.count, [{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' }], { duration: 380, easing: 'ease-out' });
+    this.note.textContent = 'Five is the most — tap a chosen flower to swap it.';
+  },
+
+  cancel() {
+    this.anims.forEach(a => { try { a.cancel(); } catch (e) {} }); this.anims = [];
+    this.timers.forEach(clearTimeout); this.timers = [];
+    Director.setExtSkip(false);
+  },
+  showA(fadeIn) {
+    this.cancel(); this.step = 'a'; this.busy = false; document.body.dataset.pro = 'a';
+    this.B.hidden = true; this.A.hidden = false; this.paint(); Director.refit();
+    if (fadeIn) this.anims.push(anim(this.A, [{ opacity: 0, transform: 'translate3d(0,16px,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }], { duration: RM ? 300 : 800, easing: EASE.out }));
+  },
+  showB(play) {
+    this.cancel(); this.step = 'b'; this.arranged = true; document.body.dataset.pro = 'b';
+    const ids = this.sel.slice(0, MAXF), n = ids.length, bq = $('.bq', this.el);
+    bq.innerHTML = Flora.bouquet(ids);
+    bq.setAttribute('aria-label', 'A bouquet in a porcelain vase: ' + ids.map(id => flower(id).name.toLowerCase()).join(', ') + '.');
+    $('.bq-sub', this.el).textContent = n === 1 ? 'Arranged from the flower you chose.' : `Arranged from the ${WORDS[n]} you chose.`;
+    $('.tag-list', this.el).innerHTML = ids.map(id => { const f = flower(id); return `<li><i style="--c:${f.dot}"></i><b>${f.name}</b><span>${f.mean}</span></li>`; }).join('');
+    this.A.hidden = true; this.B.hidden = false; Director.refit();
+    if (!play) { this.busy = false; return; }
+    this.busy = true;
+    const act = $('.bq-actions', this.el); act.setAttribute('inert', '');
+    const mine = this.anims = this.choreo(ids);
+    Director.setExtSkip(true);
+    settle(mine).then(() => {
+      if (this.anims !== mine) return;
+      act.removeAttribute('inert'); this.busy = false; this.timers.forEach(clearTimeout); this.timers = [];
+      Director.setExtSkip(false);
+      const a = document.activeElement;
+      if (!a || a === document.body || a.id === 'skip' || this.A.contains(a)) $('#begin').focus({ preventScroll: true });
+    });
+  },
+  /* the bouquet builds itself: vase → stems grow → leaves unfurl → flowers bloom → fillers → words → tag */
+  choreo(ids) {
+    const root = this.B, q = sel => $$(sel, root), out = [], n = ids.length;
+    const A = (el, k, o) => { out.push(anim(el, k, Object.assign({ fill: 'both', easing: EASE.out }, o))); };
+    const rise = [{ opacity: 0, transform: 'translate3d(0,18px,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }];
+    if (RM) {
+      ['.bq', '.bq-copy', '.tag', '.bq-actions'].forEach((sel, i) => A($(sel, root), [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: i * 180 }));
+      return out;
+    }
+    A($('.bq', root), [{ opacity: 0 }, { opacity: 1 }], { duration: 500 });
+    q('.vase').forEach(el => A(el, [{ opacity: 0, transform: 'translate3d(0,46px,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }], { duration: 1100, delay: 150 }));
+    let t = 1000;
+    for (let k = 0; k < n; k++, t += 650) {
+      q(`.stem[data-k="${k}"]`).forEach(el => A(el, [{ strokeDashoffset: 1.01 }, { strokeDashoffset: 0 }], { duration: 800, delay: t, easing: EASE.io }));
+      q(`.lf[data-k="${k}"]`).forEach((el, j) => A(el, [{ opacity: 0, transform: 'scale(0)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 700, delay: t + 380 + j * 140 }));
+      q(`.bloom[data-k="${k}"]`).forEach(el => A(el, [
+        { opacity: 0, transform: 'scale(.15) rotate(-50deg)', filter: 'blur(6px)' },
+        { opacity: 1, transform: 'scale(1.07) rotate(4deg)', filter: 'blur(0px)', offset: .7 },
+        { opacity: 1, transform: 'scale(1) rotate(0deg)', filter: 'blur(0px)' }], { duration: 1200, delay: t + 430 }));
+      const idx = FLOWERS.findIndex(f => f.id === ids[k]);
+      this.timers.push(setTimeout(() => Sound.pluck(idx), t + 430));
+    }
+    t += 250;
+    q('.fstem').forEach((el, i) => A(el, [{ strokeDashoffset: 1.01 }, { strokeDashoffset: 0 }], { duration: 900, delay: t + i * 90, easing: EASE.io }));
+    q('.bb').forEach((el, i) => A(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: t + 500 + i * 18 }));
+    t += 900;
+    A($('.bq-copy .eyebrow', root), rise, { duration: 800, delay: t });
+    out.push(...growOrnaments($('.bq-copy', root), t + 60));
+    this.tw.forEach((c, i) => A(c, [{ opacity: 0 }, { opacity: 1 }], { duration: 80, delay: t + 300 + i * 70, easing: 'linear' }));
+    t += 300 + this.tw.length * 70;
+    A($('.bq-sub', root), rise, { duration: 800, delay: t });
+    A($('.tag', root), [{ opacity: 0, transform: 'translate3d(0,-34px,0) rotate(-16deg)' }, { opacity: 1, transform: 'translate3d(0,0,0) rotate(-3deg)' }],
+      { duration: 1400, delay: t + 200, easing: 'cubic-bezier(.34,1.45,.64,1)' });
+    A($('.bq-actions', root), rise, { duration: 800, delay: t + 650 });
+    const ch = this.el;
+    this.timers.push(setTimeout(() => { if (ch.scrollHeight > ch.clientHeight + 2) ch.scrollTo({ top: ch.scrollHeight, behavior: 'smooth' }); }, t + 250));
+    return out;
+  },
+
+  async arrange() {
+    if (this.busy || !this.sel.length || this.step !== 'a') return;
+    this.busy = true; Sound.resumeIfPreferred();
+    const o = anim(this.A, RM ? [{ opacity: 1 }, { opacity: 0 }]
+      : [{ opacity: 1, filter: 'blur(0px)', transform: 'translate3d(0,0,0)' }, { opacity: 0, filter: 'blur(8px)', transform: 'translate3d(0,-18px,0)' }],
+      { duration: RM ? 250 : 750, easing: EASE.in, fill: 'forwards' });
+    this.anims.push(o);
+    await settle([o]);
+    if (this.step !== 'a' || !this.busy) return;   // chapter was left meanwhile
+    this.showB(true);
+  },
+  async rechoose() {
+    if (this.busy || this.step !== 'b') return;
+    this.busy = true;
+    const o = anim(this.B, [{ opacity: 1 }, { opacity: 0 }], { duration: RM ? 200 : 550, easing: EASE.in, fill: 'forwards' });
+    this.anims.push(o);
+    await settle([o]);
+    if (this.step !== 'b' || !this.busy) return;
+    this.showA(true); this.btn.focus({ preventScroll: true });
+  },
+  canLeave() { return this.step === 'b' && !this.busy; },
+  skip() { if (this.step !== 'b' || !this.busy) return false; this.anims.forEach(a => { try { a.finish(); } catch (e) {} }); this.timers.forEach(clearTimeout); this.timers = []; return true; },
+
+  /* Director hooks */
+  onShow(el, from) { if (from === 1 && this.arranged && this.sel.length) this.showB(false); else this.showA(false); },
+  onHide() { this.cancel(); this.busy = false; },
+  enter() {
+    if (this.step !== 'a') return [];
+    return this.btns.map((b, i) => anim(b.parentElement, RM ? [{ opacity: 0 }, { opacity: 1 }]
+      : [{ opacity: 0, transform: 'translate3d(0,26px,0) scale(.9)' }, { opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }],
+      { duration: RM ? 400 : 1000, delay: RM ? 100 : 550 + i * 75, easing: EASE.out, fill: 'both' }));
+  }
+};
+
+
+/* =========================================================================
+   7b. Chapter I — the envelope. First touch opens it and leaves it open
+       (letter standing up out of it); the second touch carries on.
+   ========================================================================= */
+const Gift = {
+  title: 'The Beginning', roman: 'I', scene: 'lattice', leaveScene: 'tunnel', section: 'ch-begin', bloom: 'wild',
+  opened: false, busy: false, anims: [],
+  init(el) { this.el = el; this.env = $('#env', el); },
+  /* ribbon unties, tassel drops, flap folds back, the letter rises and settles */
+  openSeq(q, t0 = 0) {
+    const D = ms => RM ? 1 : ms, T = ms => RM ? 0 : t0 + ms;
+    return [
+      anim(q('.env-hint'), [{ opacity: 1 }, { opacity: 0 }], { duration: D(300), delay: T(0), fill: 'forwards' }),
+      anim(q('.rb-bow'), [{ opacity: 1, transform: 'translate(0,0) scale(1)' }, { opacity: 0, transform: 'translate(0,-16px) scale(1.18)' }], { duration: D(520), delay: T(0), easing: EASE.in, fill: 'forwards' }),
+      anim(q('.rb-band'), [{ opacity: 1, transform: 'scaleX(1)' }, { opacity: 0, transform: 'scaleX(1.22)' }], { duration: D(520), delay: T(120), easing: EASE.in, fill: 'forwards' }),
+      anim(q('.rb-tassel'), [{ opacity: 1, transform: 'rotate(0deg) translate(0,0)' }, { opacity: 0, transform: 'rotate(14deg) translate(0,46px)' }], { duration: D(650), delay: T(0), easing: EASE.in, fill: 'forwards' }),
+      anim(q('.flap-shadow'), [{ opacity: 1 }, { opacity: 0 }], { duration: D(300), delay: T(300), fill: 'forwards' }),
+      anim(q('.env-flap'), [{ transform: 'rotateX(0deg)', zIndex: 4 }, { transform: 'rotateX(90deg)', zIndex: 4, offset: .5 }, { transform: 'rotateX(90.5deg)', zIndex: 1, offset: .505 }, { transform: 'rotateX(180deg)', zIndex: 1 }],
+        { duration: D(780), delay: T(320), easing: EASE.io, fill: 'forwards' }),
+      anim(q('.env-card'), [{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(0,-55%,0)', offset: .82 }, { transform: 'translate3d(0,-52%,0)' }],
+        { duration: D(1150), delay: T(840), easing: EASE.out, fill: 'forwards' })
+    ];
+  },
+  open() {
+    if (this.opened) { if (this.busy) this.skip(); return; }
+    this.opened = this.busy = true;
+    const q = sel => $(sel, this.el);
+    const mine = this.anims = this.openSeq(q);
+    Director.setExtSkip(true);
+    settle(mine).then(() => {
+      if (this.anims !== mine) return;
+      this.busy = false; Director.setExtSkip(false);
+      this.el.classList.add('is-open');
+      this.env.setAttribute('aria-label', 'Read the card');
+      this.anims.push(anim(q('.env-hint'), [{ opacity: 0, transform: 'rotate(3deg) translate3d(0,8px,0)' }, { opacity: 1, transform: 'rotate(3deg) translate3d(0,0,0)' }],
+        { duration: RM ? 300 : 700, easing: EASE.out, fill: 'forwards' }));
+      Sound.chime();
+    });
+  },
+  skip() { if (!this.busy) return false; this.anims.forEach(a => { try { a.finish(); } catch (e) {} }); return true; },
+  reset() {
+    this.anims.forEach(a => { try { a.cancel(); } catch (e) {} }); this.anims = [];
+    this.opened = this.busy = false; this.el.classList.remove('is-open');
+    this.env.setAttribute('aria-label', 'Open the envelope — there is a card inside');
+  },
+  onHide() { this.reset(); Director.setExtSkip(false); },
+  /* second touch: the letter lifts away, light floods, the field rushes forward */
+  leave(el, dir) {
+    if (RM || dir < 0) return null;
+    const q = sel => $(sel, el);
+    let t = 0;
+    const out = this.opened ? [] : this.openSeq(q);   // (only if someone skips the first touch)
+    if (!this.opened) t = 1900;
+    out.push(
+      anim(q('.env-card'), [{ opacity: 1, transform: 'translate3d(0,-52%,0) scale(1)' }, { opacity: 0, transform: 'translate3d(0,-80%,0) scale(1.08)' }], { duration: 800, delay: t, easing: EASE.in, fill: 'forwards' }),
+      anim(q('.env'), [{ opacity: 1, transform: 'translate3d(0,0,0) rotate(-3deg) scale(1)' }, { opacity: 0, transform: 'translate3d(0,-20px,0) rotate(0deg) scale(1.08)' }], { duration: 700, delay: t + 180, easing: EASE.in, fill: 'forwards' }),
+      anim(q('.begin-copy'), [{ transform: 'translate3d(0,0,0)', opacity: 1, filter: 'blur(0px)' }, { transform: 'translate3d(0,-30px,0)', opacity: 0, filter: 'blur(10px)' }], { duration: 800, delay: t, easing: EASE.in, fill: 'forwards' }),
+      anim($('#flash'), [{ opacity: 0 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: 1400, delay: t + 120, easing: 'ease-in-out' })
+    );
+    return out;
+  }
+};
+
+
+/* =========================================================================
+   7c. The congratulations card — shown beside the bouquet she chose
+   ========================================================================= */
+const Card = {
+  title: 'Congratulations', roman: 'II', scene: 'burst', section: 'ch-card', cardOnly: true, bloom: 'blossom',
+  init(el) {
+    this.t1 = split($('.gc-1', el)); this.t2 = split($('.gc-2', el));
+    $('#cd-replay', el).addEventListener('click', () => Director.goTo(0));
+  },
+  onShow(el) {
+    const fig = $('.cd-bq', el), ids = Prologue.sel.slice(0, MAXF);
+    fig.hidden = !ids.length;
+    fig.innerHTML = ids.length ? Flora.bouquet(ids) : '';
+    if (ids.length) fig.setAttribute('aria-label', 'The bouquet you chose: ' + ids.map(id => flower(id).name.toLowerCase()).join(', ') + '.');
+    el.scrollTop = 0;
+  },
+  enter(el) {
+    const out = [], A = (e, k, o) => out.push(anim(e, k, Object.assign({ easing: EASE.out, fill: 'both' }, o)));
+    const step = Math.min(42, 1000 / (this.t1.length + this.t2.length));
+    [...this.t1, ...this.t2].forEach((c, i) => A(c, RM ? [{ opacity: 0 }, { opacity: 1 }]
+      : [{ opacity: 0, transform: 'translate3d(0,.4em,0) rotate(4deg)', filter: 'blur(8px)' }, { opacity: 1, transform: 'translate3d(0,0,0) rotate(0deg)', filter: 'blur(0px)' }],
+      { duration: RM ? 400 : 1000, delay: RM ? 100 : 850 + i * step + (i >= this.t1.length ? 200 : 0) }));
+    const fig = $('.cd-bq', el);
+    if (!fig.hidden) {
+      A(fig, [{ opacity: 0, transform: 'translate3d(0,30px,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }], { duration: RM ? 400 : 1100, delay: RM ? 0 : 250 });
+      if (!RM) $$('.bloom', fig).forEach((b, k) => A(b, [{ opacity: 0, transform: 'scale(.2) rotate(-40deg)' }, { opacity: 1, transform: 'scale(1.06) rotate(3deg)', offset: .7 }, { opacity: 1, transform: 'scale(1) rotate(0deg)' }],
+        { duration: 1000, delay: 700 + k * 170 }));
+    }
+    return out;
+  },
+  ambient(el) {
+    return [anim($('.burst', el), RM ? [{ opacity: 0 }, { opacity: .45 }] : [{ opacity: 0, transform: 'scale(.15)' }, { opacity: .9, transform: 'scale(.9)', offset: .3 }, { opacity: .45, transform: 'scale(1.05)' }],
+      { duration: RM ? 600 : 6500, delay: RM ? 0 : 700, easing: EASE.out, fill: 'both' })];
+  }
+};
+
+/* =========================================================================
+   7. Chapters — content-specific choreography
+   ========================================================================= */
+const CH_ALL = [
+  Prologue,
+
+  Gift,
+
+  { title: 'A Special Moment', roman: 'II', scene: 'orbit', section: 'ch-name', storyOnly: true, bloom: 'cosmos',
+    init(el) { this.c1 = split($('.n1', el)); this.c2 = split($('.n2', el)); },
+    enter() {
+      const all = [...this.c1, ...this.c2], n1 = this.c1.length;
+      return all.map((c, i) => anim(c,
+        RM ? [{ opacity: 0 }, { opacity: 1 }]
+           : [{ opacity: 0, transform: 'translate3d(0,.45em,0) rotateX(-82deg)', filter: 'blur(10px)' }, { opacity: 1, transform: 'translate3d(0,0,0) rotateX(0deg)', filter: 'blur(0px)' }],
+        { duration: RM ? 500 : 1300, delay: RM ? 150 : 450 + i * 55 + (i >= n1 ? 280 : 0), easing: EASE.out, fill: 'both' }));
+    },
+    ambient() {   // a slow glint of light travelling across the name, every few seconds
+      if (RM) return [];
+      const all = [...this.c1, ...this.c2], start = 450 + all.length * 55 + 1700;
+      return all.map((c, i) => {
+        const col = getComputedStyle(c).color, off = '0 0 0 rgba(216,189,133,0)';
+        return anim(c, [{ color: col, textShadow: off }, { color: col, textShadow: off, offset: .04 }, { color: '#FFF5E0', textShadow: '0 0 28px rgba(216,189,133,.8)', offset: .1 }, { color: col, textShadow: off, offset: .18 }, { color: col, textShadow: off }],
+          { duration: 7500, delay: start + i * 45, iterations: Infinity, easing: 'linear' });
+      });
+    } },
+
+  { title: 'The Achievement', roman: 'III', scene: 'astro', section: 'ch-ach', storyOnly: true, bloom: 'daisy',
+    init(el) { addEventListener('resize', () => { if (el.classList.contains('on')) Field.anchor($('.ascii-wrap', el).getBoundingClientRect()); }); },
+    onShow(el) { Ascii.start(); Field.anchor($('.ascii-wrap', el).getBoundingClientRect()); },
+    onHide() { Ascii.stop(); } },
+
+  { title: 'A Journey to Remember', roman: 'IV', scene: 'path', section: 'ch-journey', storyOnly: true, bloom: 'wild',
+    init(el) {
+      const tl = $('.tl', el), svg = $('.tl-svg', el), ys = [112, 84, 56, 28];
+      const build = () => {
+        const w = tl.clientWidth; if (!w) return;
+        const xs = ys.map((_, i) => w * (2 * i + 1) / 8), c = w * .11;
+        let d = `M0 ${ys[0] + 14} C ${xs[0] * .45} ${ys[0] + 14} ${xs[0] - c * .6} ${ys[0]} ${xs[0]} ${ys[0]}`;
+        for (let i = 1; i < 4; i++) d += ` S ${xs[i] - c} ${ys[i]} ${xs[i]} ${ys[i]}`;
+        d += ` S ${w * .97} ${ys[3] - 12} ${w} ${ys[3] - 16}`;
+        svg.setAttribute('viewBox', `0 0 ${w} 140`);
+        $$('path', svg).forEach(p => p.setAttribute('d', d));
+      };
+      build();
+      if ('ResizeObserver' in window) new ResizeObserver(build).observe(tl); else addEventListener('resize', build);
+      addEventListener('resize', () => { if (el.classList.contains('on')) this.onShow(el); });
+    },
+    onShow(el) { const mob = matchMedia('(max-width:820px)').matches; Field.anchor($(mob ? '.tl-v' : '.tl-svg', el).getBoundingClientRect()); },
+    enter(el) {   // the gold path draws itself; each fragment lights up as the line reaches it
+      const mob = matchMedia('(max-width:820px)').matches, T0 = 650, DRAW = 4000, out = [];
+      if (mob) out.push(anim($('.tl-v', el), [{ opacity: 1, transform: 'scaleY(0)' }, { opacity: 1, transform: 'scaleY(1)' }], { duration: RM ? 1 : DRAW, delay: T0, easing: EASE.io, fill: 'both' }));
+      else out.push(anim($('.tl-draw', el), [{ opacity: 1, strokeDashoffset: 1.01 }, { opacity: 1, strokeDashoffset: 0 }], { duration: RM ? 1 : DRAW, delay: T0, easing: 'linear', fill: 'both' }));
+      $$('.frag', el).forEach((f, i) => {
+        const at = T0 + (RM ? 0 : mob ? i * 950 : (i * .25 + .125) * DRAW);
+        out.push(anim($('.node', f), RM ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'scale(0)' }, { opacity: 1, transform: 'scale(1.6)', offset: .55 }, { opacity: 1, transform: 'scale(1)' }], { duration: 750, delay: at, easing: EASE.out, fill: 'both' }));
+        if (!mob) out.push(anim($('.stem', f), [{ opacity: 1, transform: 'scaleY(0)' }, { opacity: 1, transform: 'scaleY(1)' }], { duration: RM ? 1 : 520, delay: at + 160, easing: EASE.out, fill: 'both' }));
+        out.push(anim($('.card', f), RM ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translate3d(0,18px,0)', filter: 'blur(6px)' }, { opacity: 1, transform: 'translate3d(0,0,0)', filter: 'blur(0px)' }], { duration: RM ? 450 : 950, delay: at + 320, easing: EASE.out, fill: 'both' }));
+      });
+      return out;
+    } },
+
+  { title: 'A Personal Letter', roman: 'V', scene: 'still', section: 'ch-letter', storyOnly: true, bloom: 'blossom',
+    init(el) { $$('.paper [data-r="rise"]', el).forEach((p, i) => { p.dataset.d = 1150 + i * 140; }); $('.flourish path', el).dataset.d = 1150 + 10 * 140; },
+    onShow(el) { el.scrollTop = 0; } },
+
+  { title: 'One Last Thing', roman: 'VI', scene: 'rise', section: 'ch-best', storyOnly: true, bloom: 'cosmos' },
+
+  { title: 'The Closing', roman: 'VII', scene: 'burst', section: 'ch-close', storyOnly: true, bloom: 'daisy',
+    init(el) { this.c1 = split($('.c1', el)); this.c2 = split($('.c2', el)); },
+    enter() {   // letters converge from a wide spread into the final words
+      const out = [];
+      [[this.c1, 700, .32], [this.c2, 1350, .5]].forEach(([chars, base, spread]) => {
+        const mid = (chars.length - 1) / 2;
+        chars.forEach((c, i) => out.push(anim(c,
+          RM ? [{ opacity: 0 }, { opacity: 1 }]
+             : [{ opacity: 0, transform: `translate3d(${((i - mid) * spread).toFixed(2)}em,0,0) scale(1.1)`, filter: 'blur(12px)' }, { opacity: 1, transform: 'translate3d(0,0,0) scale(1)', filter: 'blur(0px)' }],
+          { duration: RM ? 500 : 1900, delay: RM ? 150 : base + Math.abs(i - mid) * 40, easing: EASE.out, fill: 'both' })));
+      });
+      return out;
+    },
+    ambient(el) {   // light burst synced with the particle burst, settling into a slow glow
+      return [anim($('.burst', el), RM ? [{ opacity: 0 }, { opacity: .5 }] : [{ opacity: 0, transform: 'scale(.15)' }, { opacity: 1, transform: 'scale(.9)', offset: .28 }, { opacity: .5, transform: 'scale(1.05)' }],
+        { duration: RM ? 600 : 6500, delay: RM ? 0 : 900, easing: EASE.out, fill: 'both' })];
+    } },
+
+  Card
+];
+
+/* only the chapters of the current mode exist on the page; the others stay in the source */
+const CH = CH_ALL.filter(c => CONFIG.story ? !c.cardOnly : !c.storyOnly);
+$$('.chapter').forEach(sec => { if (!CH.some(c => sec.classList.contains(c.section))) sec.remove(); });
+document.body.classList.toggle('compact', !CONFIG.story);
+
+/* =========================================================================
+   8. Director — chapter state machine (leave → morph → enter), navigation
+   ========================================================================= */
+const Director = (() => {
+  const els = $$('.chapter'), n = els.length, body = document.body;
+  const state = els.map(() => ({ main: [], amb: [], extra: [], orn: [] }));
+  const skipBtn = $('#skip'), prevBtn = $('#prev'), nextBtn = $('#next'), live = $('#live'), now = $('.now'), barsEl = $('.bars');
+  let cur = -1, want = -1, target = -1, busy = false, queued = null, phase = 'idle', interrupt = null, leaving = [];
+
+  const NCH = CH.filter(c => !c.prologue).length;   // seven numbered chapters; index 0 is the flower prologue
+  barsEl.innerHTML = CH.map((c, i) => c.prologue ? '' : `<li><button type="button" data-go="${i}" aria-label="Chapter ${i}: ${c.title}"></button></li>`).join('');
+  const bars = $$('button', barsEl);
+  let extSkip = false;   // a chapter's own sequence (the bouquet) can ask for the Skip button
+
+  function paintSkip() { skipBtn.classList.toggle('on', phase === 'enter' || extSkip); }
+  function fitScroll(el) { el.classList.remove('scrolly'); el.classList.toggle('scrolly', el.scrollHeight > el.clientHeight + 2); }
+  function show(i, from) { const el = els[i]; el.classList.add('on'); el.removeAttribute('inert'); el.removeAttribute('aria-hidden'); fitScroll(el); CH[i].onShow && CH[i].onShow(el, from); }
+  addEventListener('resize', () => { if (cur >= 0 && phase === 'idle') fitScroll(els[cur]); });
+  function hide(i) {
+    const el = els[i], s = state[i];
+    el.classList.remove('on'); el.setAttribute('inert', ''); el.setAttribute('aria-hidden', 'true');
+    [...s.main, ...s.amb, ...s.extra, ...s.orn].forEach(a => { try { a.cancel(); } catch (e) {} });
+    s.main = []; s.amb = []; s.extra = []; s.orn = [];
+    CH[i].onHide && CH[i].onHide(el);
+  }
+
+  function ui(i) {
+    body.dataset.ch = i;
+    body.classList.toggle('opened', i > 1);
+    bars.forEach(b => { const k = +b.dataset.go; b.classList.toggle('done', k < i); if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    $('.rn', now).textContent = CH[i].roman; $('.tt', now).textContent = CH[i].title;
+    anim(now, [{ opacity: 0, transform: 'translate3d(0,6px,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }], { duration: 500, easing: EASE.out });
+    const last = i >= n - 1;
+    nextBtn.classList.toggle('off', last); nextBtn.disabled = last;
+    nextBtn.setAttribute('aria-label', last ? 'Next chapter' : `Continue to chapter ${i + 1}: ${CH[i + 1].title}`);
+    nextBtn.title = last ? '' : `Next: ${CH[i + 1].title}`;
+    prevBtn.setAttribute('aria-label', i === 2 ? 'Back to the beginning' : `Back to chapter ${Math.max(1, i - 1)}: ${CH[Math.max(1, i - 1)].title}`);
+    live.textContent = CH[i].prologue ? 'Prologue: choose your flowers' : `Chapter ${i} of ${NCH}: ${CH[i].title}`;
+  }
+
+  async function leave(i, dir) {
+    const el = els[i]; if (!el.classList.contains('on')) return;
+    phase = 'leave'; el.setAttribute('inert', '');
+    const s = state[i];
+    s.main.forEach(a => { try { if (a.playState === 'running') a.pause(); } catch (e) {} });   // freeze mid-reveal, never snap
+    let list = (dir > 0 && CH[i].leave && CH[i].leave(el)) || null;
+    if (!list) list = [anim(el, RM ? [{ opacity: 1 }, { opacity: 0 }]
+      : [{ opacity: 1, filter: 'blur(0px)', transform: 'translate3d(0,0,0) scale(1)' }, { opacity: 0, filter: 'blur(8px)', transform: `translate3d(${-dir * 28}px,0,0) scale(.985)` }],
+      { duration: RM ? 300 : 650, easing: EASE.in, fill: 'forwards' })];
+    s.extra.push(...list); leaving = list;
+    if (queued !== null) list.forEach(a => { try { a.updatePlaybackRate(3); } catch (e) {} });
+    await settle(list);
+    leaving = []; hide(i);
+  }
+
+  async function enter(i, dir, from) {
+    phase = 'enter';
+    const el = els[i], s = state[i];
+    show(i, from);
+    const chIn = anim(el, RM ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translate3d(${dir * 24}px,0,0)` }, { opacity: 1, transform: 'translate3d(0,0,0)' }],
+      { duration: RM ? 300 : 750, easing: EASE.out, fill: 'both' });
+    s.extra.push(chIn);
+    s.main = [...runReveals(el), ...((CH[i].enter && CH[i].enter(el)) || [])];
+    s.orn = growOrnaments(el);   // decorative growth: never holds up focus or navigation, Skip still completes it
+    s.amb = (CH[i].ambient && CH[i].ambient(el)) || [];
+    paintSkip();
+    const done = settle([chIn, ...s.main]);
+    const stop = new Promise(r => { interrupt = r; });
+    await Promise.race([done, stop]);
+    interrupt = null; phase = 'idle'; paintSkip();
+  }
+
+  function hurry() {
+    if (phase === 'enter' && interrupt) { state[cur].main.forEach(a => { try { a.pause(); } catch (e) {} }); interrupt(); }
+    else if (phase === 'leave') leaving.forEach(a => { try { a.updatePlaybackRate(3); } catch (e) {} });
+  }
+
+  function recover(i) {
+    els.forEach((el, k) => { if (k !== i && el.classList.contains('on')) hide(k); });
+    if (!els[i].classList.contains('on')) show(i, -1);
+    const s = state[i]; [...s.main, ...s.extra, ...s.orn].forEach(a => { try { a.finish(); } catch (e) {} });
+    phase = 'idle'; cur = i; paintSkip();
+  }
+
+  function focusAfter(i) {
+    const a = document.activeElement;
+    const keep = a && a !== body && a.id !== 'skip' && a.closest && a.closest('.dock, .top') && !a.disabled && a.offsetParent !== null;
+    if (!keep) { const f = $('[data-focus]', els[i]); if (f) f.focus({ preventScroll: true }); }
+  }
+
+  async function goTo(req) {
+    const i = clamp(req | 0, 0, n - 1);
+    want = i;
+    if (busy) {
+      if (i === target) { queued = null; return; }          // asked for where we're already heading
+      if (queued !== i) { queued = i; hurry(); }
+      return;
+    }
+    if (i === cur) return;
+    busy = true; target = i;
+    const from = cur, dir = i > from ? 1 : -1;
+    ui(i); Sound.chime();
+    Field.setScene(from >= 0 && dir > 0 && CH[from].leaveScene ? CH[from].leaveScene : CH[i].scene);
+    try {
+      if (from >= 0) await leave(from, dir);
+      cur = i;
+      if (queued !== null && queued !== i) {   // user already moved on: skip entering this one
+        busy = false; const q = queued; queued = null; return goTo(q);
+      }
+      Field.setScene(CH[i].scene);
+      await enter(i, dir, from);
+    } catch (err) { console.error(err); recover(i); }
+    busy = false;
+    if (queued !== null && queued !== cur) { const q = queued; queued = null; return goTo(q); }
+    queued = null;
+    state[cur].main.forEach(a => { try { if (a.playState === 'paused') a.finish(); } catch (e) {} });  // never leave a reveal frozen
+    if (from >= 0) focusAfter(cur);
+  }
+
+  function skip() {
+    if (phase === 'enter' && cur >= 0) [...state[cur].main, ...state[cur].orn].forEach(a => { try { a.finish(); } catch (e) {} });
+    else if (phase === 'leave') leaving.forEach(a => { try { a.finish(); } catch (e) {} });
+    else if (cur >= 0 && CH[cur].skip) CH[cur].skip();
+  }
+
+  els.forEach(el => { el.setAttribute('inert', ''); el.setAttribute('aria-hidden', 'true'); });
+  return {
+    goTo, skip, els,
+    next: () => goTo(want + 1), prev: () => goTo(want - 1),
+    get want() { return want; },
+    setExtSkip(v) { extSkip = !!v; paintSkip(); },
+    refit() { if (cur >= 0) fitScroll(els[cur]); }
+  };
+})();
+
+/* =========================================================================
+   9. Wiring: buttons, keyboard, touch swipe
+   ========================================================================= */
+function openGift() {   // first touch opens the envelope, the next one continues
+  Sound.resumeIfPreferred();
+  if (!Gift.opened || Gift.busy) Gift.open(); else Director.goTo(2);
+}
+$('#open').addEventListener('click', openGift);
+$('#env').addEventListener('click', openGift);   // the envelope itself opens too
+$('#next').addEventListener('click', Director.next);
+$('#prev').addEventListener('click', Director.prev);
+$('#skip').addEventListener('click', Director.skip);
+const onClick = (sel, fn) => { const e = $(sel); if (e) e.addEventListener('click', fn); };   // some chapters may be switched off
+onClick('#replay', () => Director.goTo(0));
+onClick('#reread', () => Director.goTo(CH.findIndex(c => c.section === 'ch-letter')));
+$('.bars').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) Director.goTo(+b.dataset.go); });
+
+addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || document.body.dataset.ch === '-1') return;
+  const w = Director.want;
+  if (e.key === 'ArrowRight') {
+    if (w === 0) { if (Prologue.canLeave()) { e.preventDefault(); Director.goTo(1); } return; }   // flowers come first
+    e.preventDefault(); w === 1 ? openGift() : Director.next();
+  } else if (e.key === 'ArrowLeft' && w > 0) { e.preventDefault(); Director.prev(); }
+});
+
+(() => {   // horizontal swipe on touch screens (vertical scrolling stays native)
+  const stage = $('#stage'); let x0 = 0, y0 = 0, t0 = 0, on = false;
+  stage.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; on = true; x0 = e.clientX; y0 = e.clientY; t0 = performance.now(); }, { passive: true });
+  stage.addEventListener('pointerup', e => {
+    if (!on) return; on = false;
+    const dx = e.clientX - x0, dy = e.clientY - y0;
+    const w = Director.want;
+    if (performance.now() - t0 > 800 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6 || w <= 0) return;
+    if (dx < 0) { if (w > 1) Director.next(); } else Director.prev();
+  }, { passive: true });
+  stage.addEventListener('pointercancel', () => { on = false; });
+})();
+
+/* =========================================================================
+   10. Boot — wait for fonts (no layout shift), lift the curtain, begin
+   ========================================================================= */
+(async () => {
+  try {
+    Director.els.forEach((el, i) => CH[i].init && CH[i].init(el));
+    plantOrnaments(Director.els);
+    Field.start(); Sound.init(); Ascii.init();
+    if (document.fonts && document.fonts.load) {
+      await Promise.race([
+        Promise.all(['300 64px "Cormorant Garamond"', 'italic 400 64px "Cormorant Garamond"', '500 20px "Cormorant Garamond"', '400 16px "DM Sans"', '300 16px "DM Sans"']
+          .map(f => document.fonts.load(f))).catch(() => {}),
+        wait(2600)
+      ]);
+    }
+    await wait(RM ? 100 : 600);
+    const ld = $('#loader');
+    await anim(ld, [{ opacity: 1 }, { opacity: 0 }], { duration: RM ? 300 : 1000, easing: EASE.io, fill: 'forwards' }).finished.catch(() => {});
+    ld.remove();
+    Director.goTo(0);
+  } catch (err) {
+    console.error(err);
+    const ld = $('#loader'); if (ld) ld.remove();
+    document.documentElement.classList.add('no-waapi');
+    Director.goTo(0);
+  }
+})();
+}
+</script>
+</body>
+</html>
