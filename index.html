@@ -868,12 +868,13 @@ const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)'
 const WAAPI = typeof Element !== 'undefined' && 'animate' in Element.prototype;
 const EASE = { out: 'cubic-bezier(.22,1,.36,1)', io: 'cubic-bezier(.65,0,.35,1)', in: 'cubic-bezier(.55,0,.75,.2)', lin: 'linear' };
 
-/* Audio: leave audioSrc empty to use the built-in generative ambient score.
-   To use a real track later, put the file next to index.html (e.g. assets/audio/ambient.mp3)
-   and set audioSrc to that relative path. */
+/* Audio: audioSrc is the soundtrack (graduation-theme.mp3 next to index.html: "Dreaming Big" from Mixkit,
+   1:49, D major). It fades in when Sound is turned on and loops; audioVolume is set so it sits at a calm
+   background level (the file itself is mastered loud, about −12 LUFS). If the file is missing, the built-in
+   generative score plays instead; set audioSrc to '' to always use it. */
 /* story: false → flowers → envelope → congratulations card (current focus).
    story: true  → flowers → envelope → the seven-chapter story (II–VII), kept here for later. */
-const CONFIG = { story: false, audioSrc: '', audioVolume: 0.55, storageKey: 'journey-gift:sound' };
+const CONFIG = { story: false, audioSrc: 'graduation-theme.mp3', audioVolume: 0.4, storageKey: 'journey-gift:sound' };
 
 if (!WAAPI) document.documentElement.classList.add('no-waapi');
 const FAKE = { finished: Promise.resolve(), cancel() {}, pause() {}, finish() {}, play() {}, updatePlaybackRate() {}, playState: 'finished' };
@@ -1279,81 +1280,130 @@ const Ascii = (() => {
    ========================================================================= */
 const Sound = (() => {
   const btn = $('#sound'), lbl = $('.lbl', btn);
-  let ctx = null, master = null, bus = null, on = false, padT = 0, melT = 0, ci = 0, ext = null, extFade = 0;
+  let ctx = null, G = null, on = false, tick = 0, nextT = 0, bar = 0, ext = null, extFade = 0, et = false;
   let pref = false;
   try { pref = sessionStorage.getItem(CONFIG.storageKey) === 'on'; } catch (e) { /* storage unavailable */ }
-  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
-  const CHORDS = [[48, 55, 59, 64], [45, 52, 55, 60], [41, 48, 57, 64], [43, 50, 59, 62]];
-  const MEL = [64, 67, 72, 74, 76, 79, 81, 84];
 
+  /* pitch — 5-limit just intonation in C: every chord below rings pure (no beating), and the melody
+     is tuned to the same ratios, so nothing ever sounds slightly off */
+  const C4 = 261.6256, JI = { 0: 1, 2: 9 / 8, 4: 5 / 4, 5: 4 / 3, 7: 3 / 2, 9: 5 / 3, 11: 15 / 8 };
+  const hz = m => { const pc = ((m % 12) + 12) % 12; return !et && pc in JI ? C4 * Math.pow(2, Math.floor(m / 12) - 5) * JI[pc] : 440 * Math.pow(2, (m - 69) / 12); };
+
+  /* harmony: Cmaj7 → Am7 → Fmaj7 → G, one chord every 8 s */
+  const BAR = 8, LEVEL = 1.6;   // output level: about as loud as before, with headroom left
+  const CHORDS = [[48, 55, 59, 64], [45, 52, 55, 60], [41, 48, 57, 64], [43, 50, 59, 62]];
+  /* melody: two short phrases per chord, built on its chord tones and moving mostly by step
+     [note, time in the bar (s), velocity] */
+  const PHRASES = [
+    [[[76, 0, 1], [79, 1.5, .8], [84, 3, .9], [83, 4.5, .6], [79, 6, .75]], [[79, 0, .9], [76, 2, .75], [74, 3.5, .7], [76, 5, .8]]],
+    [[[81, 0, .95], [79, 1.5, .75], [76, 3, .8], [72, 5, .7], [76, 6.5, .65]], [[76, 0, .85], [81, 2, .8], [84, 3.5, .9], [81, 5.5, .7]]],
+    [[[84, 0, .9], [81, 1.5, .8], [79, 3, .75], [77, 4.5, .7], [81, 6, .7]], [[81, 0, .85], [84, 2, .85], [88, 3.5, .6], [84, 5, .75], [81, 6.5, .65]]],
+    [[[86, 0, .85], [83, 1.5, .75], [79, 3, .8], [81, 4.5, .6], [83, 6, .7]], [[83, 0, .85], [86, 2, .8], [79, 3.5, .75], [74, 5.5, .7]]]
+  ];
+  const PLUCK = [72, 74, 76, 79, 81, 84, 86, 88];          // C pentatonic, with the generative score
+  const PLUCK_D = [74, 76, 78, 81, 83, 86, 88, 90];        // D pentatonic, in key with the graduation theme
+  const taps = () => et ? PLUCK_D : PLUCK;
+
+  /* a smooth room: decaying noise that is low-passed more and more as it fades, with a soft 30 ms
+     onset — no bright static on the note attacks */
+  function impulse(ac, sec) {
+    const sr = ac.sampleRate, len = Math.floor(sr * sec), b = ac.createBuffer(2, len, sr);
+    for (let c = 0; c < 2; c++) {
+      const d = b.getChannelData(c); let a = 0, z = 0;
+      for (let i = 0; i < len; i++) {
+        const t = i / sr, k = .2 * Math.exp(-t * 1.8) + .025;
+        a += k * ((Math.random() * 2 - 1) - a); z += k * (a - z);           // two gentle low-pass stages
+        d[i] = z * Math.exp(-t * 6.9 / sec) * Math.min(1, t / .03);
+      }
+    }
+    return b;
+  }
+  function graph(ac) {
+    const bus = ac.createGain(), dry = ac.createGain(), wet = ac.createGain(), rv = ac.createConvolver();
+    dry.gain.value = .8; wet.gain.value = .3; rv.buffer = impulse(ac, 3.2);
+    const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 45; hp.Q.value = .5;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6000; lp.Q.value = .5;
+    const lim = ac.createDynamicsCompressor();   // only a safety net: the mix is kept well below it
+    lim.threshold.value = -6; lim.knee.value = 6; lim.ratio.value = 3; lim.attack.value = .04; lim.release.value = .4;
+    const master = ac.createGain(); master.gain.value = 0;
+    bus.connect(dry); bus.connect(rv); rv.connect(wet); dry.connect(hp); wet.connect(hp);
+    hp.connect(lp); lp.connect(lim); lim.connect(master); master.connect(ac.destination);
+    const wave = (...h) => ac.createPeriodicWave(new Float32Array(h.length + 1), new Float32Array([0, ...h]));
+    return { ac, bus, master, sess: null, pad: wave(1, .08, .02), keys: wave(1, .2, .06, .025, .008) };
+  }
+  function session(g) { const s = g.ac.createGain(); s.connect(g.bus); g.sess = s; return s; }
+
+  /* a sustained chord: slow swell, long hold, three-second cross-fade into the next chord */
+  function pad(g, t, chord) {
+    const ac = g.ac, env = ac.createGain(), lp = ac.createBiquadFilter(), len = BAR + 3, pk = .024;
+    lp.type = 'lowpass'; lp.frequency.value = 950; lp.Q.value = .3;
+    env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(pk, t + 2.8);
+    env.gain.setValueAtTime(pk, t + len - 3.2); env.gain.linearRampToValueAtTime(0, t + len);
+    lp.connect(env); env.connect(g.sess);
+    chord.forEach(m => { const o = ac.createOscillator(); o.setPeriodicWave(g.pad); o.frequency.value = hz(m); o.connect(lp); o.start(t); o.stop(t + len + .05); });
+  }
+  /* a soft felt-piano note: 18 ms attack (no click), bright touch that mellows, long smooth release */
+  function key(g, t, m, vel, out) {
+    const ac = g.ac, f = hz(m), o = ac.createOscillator(), lp = ac.createBiquadFilter(), env = ac.createGain(), pk = .052 * vel;
+    o.setPeriodicWave(g.keys); o.frequency.value = f;
+    lp.type = 'lowpass'; lp.Q.value = .2;
+    lp.frequency.setValueAtTime(Math.min(f * 4.5, 6000), t); lp.frequency.setTargetAtTime(Math.min(f * 2.2, 3800), t + .04, .7);
+    env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(pk, t + .018);
+    env.gain.setTargetAtTime(pk * .38, t + .018, .32); env.gain.setTargetAtTime(0, t + .7, .85);
+    o.connect(lp); lp.connect(env); env.connect(out || g.sess);
+    o.start(t); o.stop(t + 6);
+  }
+  function bell(g, t, m, amp) {
+    const ac = g.ac, o = ac.createOscillator(), env = ac.createGain();
+    o.type = 'sine'; o.frequency.value = hz(m);
+    env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(amp, t + .012); env.gain.setTargetAtTime(0, t + .012, .38);
+    o.connect(env); env.connect(g.sess); o.start(t); o.stop(t + 2.6);
+  }
+  function scheduleBar(g, t, i, rnd = Math.random) {
+    const k = i % CHORDS.length, ph = PHRASES[k][(rnd() * PHRASES[k].length) | 0];
+    pad(g, t, CHORDS[k]);
+    ph.forEach(([m, at, v], j) => { if (j && rnd() < .12) return; key(g, t + at, m, v * (.92 + rnd() * .08)); });
+  }
+  /* sample-accurate timing: bars are queued on the audio clock a little ahead, never by timer jitter */
+  function pump() {
+    if (!on || !G) return;
+    if (nextT < ctx.currentTime) nextT = ctx.currentTime + .1;   // after a throttled background tab: resync, never burst
+    while (nextT < ctx.currentTime + 2.5) { scheduleBar(G, nextT, bar++); nextT += BAR; }
+    tick = setTimeout(pump, 600);
+  }
   function ensure() {
     if (ctx) return true;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
-    try { ctx = new AC(); } catch (e) { return false; }
-    master = ctx.createGain(); master.gain.value = 0;
-    const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
-    bus = ctx.createGain();
-    const dry = ctx.createGain(); dry.gain.value = .7;
-    const wet = ctx.createGain(); wet.gain.value = .5;
-    const rv = ctx.createConvolver(); rv.buffer = impulse(3.4);
-    bus.connect(dry); dry.connect(master); bus.connect(rv); rv.connect(wet); wet.connect(master);
+    try { ctx = new AC({ latencyHint: 'playback' }); } catch (e) { try { ctx = new AC(); } catch (e2) { return false; } }
+    G = graph(ctx);
     return true;
   }
-  function impulse(sec) {
-    const len = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
-    return b;
-  }
-  function pad(chord) {
-    const t = ctx.currentTime, lp = ctx.createBiquadFilter(), g = ctx.createGain();
-    lp.type = 'lowpass'; lp.frequency.value = 760; lp.Q.value = .4;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + 3.5); g.gain.setValueAtTime(.05, t + 8); g.gain.linearRampToValueAtTime(0, t + 12.5);
-    lp.connect(g); g.connect(bus);
-    chord.forEach(m => [-5, 5].forEach((det, k) => {
-      const o = ctx.createOscillator(); o.type = k ? 'triangle' : 'sine'; o.frequency.value = mtof(m); o.detune.value = det;
-      o.connect(lp); o.start(t); o.stop(t + 13);
-    }));
-  }
-  function note(m, vel, when = 0) {
-    const t = ctx.currentTime + .02 + when, f = mtof(m), g = ctx.createGain();
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07 * vel, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + 3.2);
-    g.connect(bus);
-    [[1, 'sine', 1], [2, 'sine', .2], [3, 'triangle', .05]].forEach(([hm, type, amp]) => {
-      const o = ctx.createOscillator(), og = ctx.createGain(); o.type = type; o.frequency.value = f * hm; og.gain.value = amp;
-      o.connect(og); og.connect(g); o.start(t); o.stop(t + 3.3);
-    });
-  }
-  function loopPad() { if (!on) return; pad(CHORDS[ci]); ci = (ci + 1) % CHORDS.length; padT = setTimeout(loopPad, 8000); }
-  function loopMel() {
-    if (!on) return;
-    const m = MEL[(Math.random() * MEL.length) | 0]; note(m, .65 + Math.random() * .35);
-    if (Math.random() < .3) note(m - 5, .45, .28);
-    melT = setTimeout(loopMel, 1800 + Math.random() * 2600);
-  }
+  function ramp(p, to, sec) { const t = ctx.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(to, t + sec); }
   function fadeExt(to, ms) {
     cancelAnimationFrame(extFade); const from = ext.volume, t0 = performance.now();
     const step = n => { const k = clamp((n - t0) / ms, 0, 1); ext.volume = from + (to - from) * k; if (k < 1) extFade = requestAnimationFrame(step); else if (to === 0) ext.pause(); };
     extFade = requestAnimationFrame(step);
   }
+  function startScore() { clearTimeout(tick); session(G); nextT = ctx.currentTime + .15; pump(); }
   function enable() {
     on = true;
-    if (ensure()) {
-      ctx.resume().catch(() => {});
-      master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(.9, ctx.currentTime, .8);
-    }
+    if (ensure()) { ctx.resume().catch(() => {}); ramp(G.master.gain, LEVEL, 1.6); }
     if (CONFIG.audioSrc) {
       if (!ext) { ext = new Audio(CONFIG.audioSrc); ext.loop = true; ext.preload = 'auto'; ext.volume = 0;
-        ext.addEventListener('error', () => { console.warn('Audio file not found; using the generative score.'); ext = null; if (on && ctx) { loopPad(); loopMel(); } }); }
-      if (ext) { ext.play().then(() => fadeExt(CONFIG.audioVolume, 1800)).catch(() => {}); return; }
+        ext.addEventListener('error', () => { console.warn('Audio file not found; using the generative score.'); ext = null; et = false; if (on && ctx) startScore(); }); }
+      if (ext) { et = true; ext.play().then(() => fadeExt(CONFIG.audioVolume, 2400)).catch(() => {}); if (ctx) session(G); return; }
     }
-    if (ctx) { clearTimeout(padT); clearTimeout(melT); loopPad(); melT = setTimeout(loopMel, 1400); }
+    if (ctx) startScore();
   }
   function disable() {
-    on = false; clearTimeout(padT); clearTimeout(melT);
+    on = false; clearTimeout(tick);
     if (ext) fadeExt(0, 600);
-    if (ctx) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0, ctx.currentTime, .22);
-      setTimeout(() => { if (!on && ctx) ctx.suspend().catch(() => {}); }, 1400); }
+    if (ctx) {
+      ramp(G.master.gain, 0, .5);
+      const s = G.sess; setTimeout(() => { try { s && s.disconnect(); } catch (e) { /* already gone */ } }, 900);   // drop notes queued ahead
+      setTimeout(() => { if (!on && ctx) ctx.suspend().catch(() => {}); }, 1400);
+    }
   }
   function paint() {
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -1365,18 +1415,25 @@ const Sound = (() => {
     try { sessionStorage.setItem(CONFIG.storageKey, v ? 'on' : 'off'); } catch (e) { /* ignore */ }
     paint();
   }
+  /* offline render of the same score, for listening tests and QA (no effect on the page) */
+  async function render(sec = 30, seed = 7) {
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OAC) return null;
+    const ac = new OAC(2, Math.ceil(44100 * sec), 44100), g = graph(ac); session(g);
+    let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    g.master.gain.setValueAtTime(0, 0); g.master.gain.linearRampToValueAtTime(LEVEL, 1.6);
+    for (let t = .15, i = 0; t < sec - 1; t += BAR, i++) scheduleBar(g, t, i, rnd);
+    [[3.1, 2], [9.4, 5], [17.2, 1]].forEach(([t, i]) => key(g, t, PLUCK[(i * 3) % PLUCK.length], .5));   // a few flower taps
+    bell(g, 24, 88, .03); bell(g, 24.08, 95, .03);
+    const b = await ac.startRendering(); return [Array.from(b.getChannelData(0)), Array.from(b.getChannelData(1))];
+  }
+  try { window.JourneyAudio = { render }; } catch (e) { /* ignore */ }
   return {
     init() { paint(); btn.addEventListener('click', () => set(!on)); },
-    pluck(i) { if (on && ctx) note(MEL[(i * 3) % MEL.length], .5); },
+    pluck(i) { if (on && ctx && G.sess) { const P = taps(); key(G, ctx.currentTime + .02, P[(i * 3) % P.length], et ? .35 : .5); } },
     resumeIfPreferred() { if (pref && !on) set(true); },
     chime() {
-      if (!on || !ctx) return;
-      const t = ctx.currentTime;
-      [[88, 0], [95, .08]].forEach(([m, d]) => {
-        const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = mtof(m);
-        g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.028, t + d + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d + 1.6);
-        o.connect(g); g.connect(bus); o.start(t + d); o.stop(t + d + 1.7);
-      });
+      if (!on || !ctx || !G.sess) return;
+      const t = ctx.currentTime + .02, [a, b] = et ? [81, 88] : [88, 95], v = et ? .02 : .03; bell(G, t, a, v); bell(G, t + .08, b, v);
     }
   };
 })();
